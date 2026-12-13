@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101522">
+<title>Kerekasztal AI</title>
+<style>
+:root {
+  --bg:#101522;
+  --panel:#192235;
+  --panel2:#202c42;
+  --text:#edf2ff;
+  --muted:#91a0b9;
+  --accent:#8b7cff;
+  --line:#303d55;
+  --green:#42c99a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh;
+}
+header{
+  padding:22px 18px 16px;
+  border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;
+  align-items:center;
+}
+.logo{font-size:23px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--accent)}
+.status{font-size:11px;color:var(--muted)}
+main{max-width:900px;margin:auto;padding:20px 16px 50px}
+h1{font-size:25px;margin:12px 0 5px}
+h2{font-size:17px;margin:0 0 14px}
+p{line-height:1.55}
+.muted{color:var(--muted);font-size:13px}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:15px;padding:18px;margin:16px 0;
+}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 7px}
+input,textarea,select{
+  width:100%;padding:13px;background:#111a2a;
+  color:var(--text);border:1px solid var(--line);
+  border-radius:9px;font:inherit;outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--accent)
+}
+textarea{min-height:100px;resize:vertical}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.model{
+  border:1px solid var(--line);border-radius:11px;
+  padding:13px 8px;text-align:center;background:#111a2a;
+  font-size:13px;
+}
+.model input{width:auto;margin:0 5px 0 0}
+.model b{display:block;margin-top:5px}
+button{
+  cursor:pointer;border:0;border-radius:10px;
+  padding:13px 17px;font:inherit;font-weight:700;
+}
+.primary{
+  width:100%;background:var(--accent);color:white;
+  margin-top:18px;
+}
+.primary:disabled{opacity:.5;cursor:wait}
+.secondary{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);
+}
+.tabs{display:flex;gap:8px;margin:20px 0}
+.tab{background:var(--panel);color:var(--muted);flex:1}
+.tab.active{background:var(--accent);color:white}
+.result{
+  background:var(--panel);border:1px solid var(--line);
+  padding:16px;border-radius:13px;margin:12px 0;
+}
+.result h3{margin:0 0 10px;font-size:15px}
+.result .answer{white-space:pre-wrap;line-height:1.65;font-size:14px}
+.tag{font-size:11px;color:var(--green)}
+.hidden{display:none!important}
+.notice{
+  background:#242b43;border-left:3px solid var(--accent);
+  padding:12px;border-radius:7px;font-size:12px;
+  color:var(--muted);line-height:1.5;
+}
+.history-item{
+  padding:13px;border-bottom:1px solid var(--line);
+  cursor:pointer;font-size:14px;
+}
+.history-item:hover{background:var(--panel2)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:500px){
+  .models{grid-template-columns:1fr}
+  .model{text-align:left}
+  .model b{display:inline}
+  main{padding:14px 12px 35px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KEREK<span>ASZTAL</span></div>
+  <div class="status">AI VITARENDSZER · V1.0</div>
+</header>
+
+<main>
+  <h1>Három intelligencia. Egy döntés.</h1>
+  <p class="muted">
+    A ChatGPT, Claude és Gemini közösen elemzi a kérdéseket,
+    vitatkozik, majd egy bíró összegzi az eredményt.
+  </p>
+
+  <div class="tabs">
+    <button class="tab active" id="debateTab">Új vita</button>
+    <button class="tab" id="historyTab">Előzmények</button>
+    <button class="tab" id="settingsTab">Beállítások</button>
+  </div>
+
+  <section id="debateView">
+    <div class="panel">
+      <h2>01 · A vita témája</h2>
+      <label for="topic">Kérdés vagy mérkőzés</label>
+      <textarea id="topic" placeholder="Például: Inter – Juventus. Elemezzétek a mérkőzést, a várható gólszámot és a 2,5 gólos határt."></textarea>
+
+      <label for="context">Kiegészítő információk (opcionális)</label>
+      <textarea id="context" placeholder="Forma, sérülések, statisztikák, oddsok, saját megjegyzések..."></textarea>
+    </div>
+
+    <div class="panel">
+      <h2>02 · A résztvevők</h2>
+      <div class="models">
+        <label class="model">
+          <input type="checkbox" id="chatgpt" checked>
+          <b>ChatGPT</b>
+          <div class="muted">Elemző</div>
+        </label>
+        <label class="model">
+          <input type="checkbox" id="claude" checked>
+          <b>Claude</b>
+          <div class="muted">Kritikus</div>
+        </label>
+        <label class="model">
+          <input type="checkbox" id="gemini" checked>
+          <b>Gemini</b>
+          <div class="muted">Stratéga</div>
+        </label>
+      </div>
+
+      <label for="rounds">Vita fordulóinak száma</label>
+      <select id="rounds">
+        <option value="1">1 forduló</option>
+        <option value="2">2 forduló</option>
+        <option value="3" selected>3 forduló</option>
+      </select>
+
+      <button class="primary" id="startBtn">VITA ELINDÍTÁSA</button>
+    </div>
+
+    <div id="progress" class="panel hidden">
+      <h2>Folyamatban lévő vita</h2>
+      <p id="progressText" class="muted">Kapcsolódás...</p>
+    </div>
+
+    <div id="results" class="hidden">
+      <h2>03 · A résztvevők érvei</h2>
+      <div id="answers"></div>
+      <h2>04 · A bíró értékelése</h2>
+      <div id="judgement"></div>
+    </div>
+  </section>
+
+  <section id="historyView" class="hidden">
+    <div class="panel">
+      <h2>Korábbi viták</h2>
+      <div id="historyList" class="muted">Még nincs mentett vita.</div>
+      <button class="secondary" id="clearHistory">Előzmények törlése</button>
+    </div>
+  </section>
+
+  <section id="settingsView" class="hidden">
+    <div class="panel">
+      <h2>Kapcsolati beállítások</h2>
+      <label for="apiUrl">Háttérszerver címe</label>
+      <input id="apiUrl" type="url" placeholder="https://a-sajat-szervered.hu">
+      <p class="notice">
+        A modell API-kulcsokat kizárólag a háttérszerveren
+        tároljuk. Ne másold be őket ebbe az alkalmazásba!
+      </p>
+      <button class="primary" id="saveSettings">Beállítások mentése</button>
+      <p id="settingsMessage" class="muted"></p>
+    </div>
+    <div class="panel">
+      <h2>Rendszerinformáció</h2>
+      <p class="muted">Kerekasztal AI · 1.0</p>
+      <p class="muted">Három AI-modell, többfordulós vita, független bírói értékelés.</p>
+    </div>
+  </section>
+</main>
+
+<footer>KEREKASZTAL AI · INTELLIGENS VITARENDSZER</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function showView(name) {
+  ["debate","history","settings"].forEach(v => {
+    $(v+"View").classList.toggle("hidden",v!==name);
+    $(v+"Tab").classList.toggle("active",v===name);
+  });
+}
+
+$("debateTab").onclick=()=>showView("debate");
+$("historyTab").onclick=()=>{
+  showView("history");
+  renderHistory();
+};
+$("settingsTab").onclick=()=>showView("settings");
+
+$("apiUrl").value=localStorage.getItem("kerekasztal_api")||"";
+
+$("saveSettings").onclick=()=>{
+  const url=$("apiUrl").value.trim().replace(/\/+$/,"");
+  if(url && !/^https?:\/\//i.test(url)){
+    $("settingsMessage").textContent="Adj meg érvényes HTTP vagy HTTPS címet.";
+    return;
+  }
+  localStorage.setItem("kerekasztal_api",url);
+  $("settingsMessage").textContent="Beállítások mentve.";
+};
+
+function getHistory(){
+  try{return JSON.parse(localStorage.getItem("kerekasztal_history")||"[]")}
+  catch{return []}
+}
+
+function saveHistory(item){
+  const list=getHistory();
+  list.unshift(item);
+  localStorage.setItem("kerekasztal_history",JSON.stringify(list.slice(0,30)));
+}
+
+function renderHistory(){
+  const list=getHistory();
+  $("historyList").innerHTML="";
+  if(!list.length){
+    $("historyList").textContent="Még nincs mentett vita.";
+    return;
+  }
+  list.forEach((item,index)=>{
+    const el=document.createElement("div");
+    el.className="history-item";
+    el.textContent=item.topic+" · "+item.date;
+    el.onclick=()=>showSaved(item);
+    $("historyList").appendChild(el);
+  });
+}
+
+function showSaved(item){
+  showView("debate");
+  $("topic").value=item.topic;
+  $("answers").innerHTML="";
+  displayAnswers(item.answers||[]);
+  displayJudge(item.judge||"");
+  $("results").classList.remove("hidden");
+}
+
+function displayAnswers(answers){
+  $("answers").innerHTML="";
+  answers.forEach(a=>{
+    const card=document.createElement("div");
+    card.className="result";
+    const title=document.createElement("h3");
+    title.textContent=a.model||"AI";
+    const body=document.createElement("div");
+    body.className="answer";
+    body.textContent=a.content||"";
+    card.append(title,body);
+    $("answers").appendChild(card);
+  });
+}
+
+function displayJudge(judge){
+  $("judgement").innerHTML="";
+  const card=document.createElement("div");
+  card.className="result";
+  const title=document.createElement("h3");
+  title.textContent="A bíró döntése";
+  const body=document.createElement("div");
+  body.className="answer";
+  body.textContent=typeof judge==="string"?judge:
+    JSON.stringify(judge,null,2);
+  card.append(title,body);
+  $("judgement").appendChild(card);
+}
+
+$("clearHistory").onclick=()=>{
+  if(confirm("Biztosan törlöd az összes korábbi vitát?")){
+    localStorage.removeItem("kerekasztal_history");
+    renderHistory();
+  }
+};
+
+$("startBtn").onclick=async()=>{
+  const topic=$("topic").value.trim();
+  if(!topic){
+    alert("Először add meg a vita témáját!");
+    return;
+  }
+
+  const models=["chatgpt","claude","gemini"]
+    .filter(id=>$(id).checked);
+
+  if(!models.length){
+    alert("Legalább egy résztvevőt válassz!");
+    return;
+  }
+
+  const api=localStorage.getItem("kerekasztal_api")||"";
+  if(!api){
+    alert("Először állítsd be a háttérszerver címét a Beállításokban!");
+    showView("settings");
+    return;
+  }
+
+  const btn=$("startBtn");
+  btn.disabled=true;
+  $("results").classList.add("hidden");
+  $("progress").classList.remove("hidden");
+  $("progressText").textContent="A résztvevők előkészítése...";
+
+  try{
+    const response=await fetch(api+"/api/debate",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        topic,
+        context:$("context").value.trim(),
+        models,
+        rounds:Number($("rounds").value)
+      })
+    });
+
+    if(!response.ok){
+      throw new Error("Szerverhiba: "+response.status);
+    }
+
+    $("progressText").textContent="Az AI-modellek elemzik a témát...";
+
+    const data=await response.json();
+
+    if(!Array.isArray(data.answers)){
+      throw new Error("A szerver válasza nem megfelelő formátumú.");
+    }
+
+    displayAnswers(data.answers);
+    displayJudge(data.judge||"A bíró még nem adott értékelést.");
+
+    saveHistory({
+      topic,
+      date:new Date().toLocaleString("hu-HU"),
+      answers:data.answers,
+      judge:data.judge||""
+    });
+
+    $("results").classList.remove("hidden");
+    $("progressText").textContent="A vita befejeződött.";
+    $("results").scrollIntoView({behavior:"smooth"});
+
+  }catch(error){
+    $("progressText").textContent=
+      "Hiba: "+error.message+
+      " Ellenőrizd a szervert és az internetkapcsolatot.";
+  }finally{
+    btn.disabled=false;
+  }
+};
+</script>
+</body>
+</html>
