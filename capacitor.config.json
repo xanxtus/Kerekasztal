@@ -1,0 +1,8 @@
+{
+  "appId": "hu.kerekasztal.app",
+  "appName": "Kerekasztal",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

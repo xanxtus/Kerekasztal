@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Meccs-kerekasztal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#EEF2F6;--ink:#14213D;--mut:#5B6B85;--card:#fff;--line:#D5DDE8;--claude:#6B4EFF;--gemini:#1A73E8;--gpt:#0F9D75;--bad:#C0392B}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1626;--ink:#E7EDF7;--mut:#8FA0BC;--card:#16223A;--line:#26354F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 2px;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:0 0 8px}
+p.sub{color:var(--mut);margin:0 0 16px;font-size:.9rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:120px;resize:vertical}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gemini);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.bar button{padding:8px 12px;flex:none}
+.round{margin:18px 0 6px;font-weight:700;color:var(--mut);font-size:.9rem}
+.msg{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.msg b{color:var(--c)}
+.msg .t{white-space:pre-wrap;margin-top:6px}
+.msg.err .t{color:var(--bad)}
+.final{border-left-width:10px}
+.note{font-size:.8rem;color:var(--mut)}
+#lock{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+#lock .box{background:var(--card);color:var(--ink);border-radius:12px;padding:22px;width:100%;max-width:340px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="box">
+    <h2 id="lockTitle">PIN-kód</h2>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+    <input id="pin2" class="hide" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN újra" style="margin-top:8px">
+    <p id="lockErr" class="note" style="color:var(--bad)"></p>
+    <button id="lockBtn" style="width:100%">Belépés</button>
+  </div>
+</div>
+
+<main id="app" class="hide">
+  <div class="bar">
+    <div><h1>Meccs-kerekasztal</h1><p class="sub">Claude, Gemini és ChatGPT a 2 meccs összes gólszámát vitatja meg, 2.00-3.00 közötti összesített szorzóra.</p></div>
+    <button class="ghost" id="setBtn">Beállítások</button>
+  </div>
+
+  <section class="panel hide" id="settings">
+    <h2>Beállítások</h2>
+    <p class="note">A kulcsok csak ezen az eszközön, a böngésző tárhelyén vannak. Üres kulcsú modell kimarad a körből.</p>
+    <label for="kClaude">Claude API-kulcs</label><input id="kClaude" type="password" autocomplete="off">
+    <label for="mClaude">Claude modell</label><input id="mClaude">
+    <label for="kGemini">Gemini API-kulcs</label><input id="kGemini" type="password" autocomplete="off">
+    <label for="mGemini">Gemini modell</label><input id="mGemini">
+    <label for="kGpt">OpenAI API-kulcs</label><input id="kGpt" type="password" autocomplete="off">
+    <label for="mGpt">OpenAI modell</label><input id="mGpt">
+    <div class="row" style="margin-top:14px">
+      <button id="saveSet">Mentés</button>
+      <button class="ghost" id="chPin">PIN módosítása</button>
+      <button class="ghost" id="wipe">Mindent töröl</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <label for="matches" style="margin-top:0">Meccsek (legfeljebb 2, soronként egy). Hagyd üresen, ha a modellek keressék meg</label>
+    <textarea id="matches" placeholder="Üresen hagyva a modellek a mai kínálatból választanak.&#10;Vagy írd be, pl.:&#10;Arsenal – Chelsea"></textarea>
+    <label for="ctx">Extra infó (szorzók, sérülések; meccskeresésnél kérés is, pl. csak top ligák)</label>
+    <textarea id="ctx" style="min-height:70px"></textarea>
+    <label for="bk">Kínálat forrása (alapból a Tippmix nyilvános oldala)</label>
+    <input id="bk" placeholder="tippmix.hu">
+    <div class="row">
+      <div><label for="rounds">Vitakörök</label>
+        <select id="rounds"><option value="1">1 (csak vélemények)</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+      <div><label for="synth">Összegzést írja</label>
+        <select id="synth"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="gpt">ChatGPT</option></select></div>
+    </div>
+    <label for="pmin">Minimális valószínűség fogadásonként: <b id="pminv">65%</b></label>
+    <input id="pmin" type="range" min="0" max="100" step="1" value="65" style="padding:0;height:32px;accent-color:var(--gemini)">
+    <p class="note" style="margin:2px 0 0">A modellek csak olyan gólszám-fogadást ajánlhatnak, amit legalább ennyire valószínűnek tartanak. 0% = nincs szűrés. Javasolt érték: 65%. A 2.00-3.00 összesített szorzóhoz 2 meccsnél általában 58-71% körüli érték fér össze, 80% fölött nincs ilyen kombináció.</p>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:14px"><input id="web" type="checkbox" checked style="width:auto"> Webes keresés (gólstatisztika, sérültek, oddsok)</label>
+    <p class="note" style="margin:2px 0 0">A keresés pár centtel drágítja a vitát, és lassabb. Claude-nál a Console adatvédelmi beállításaiban engedélyezni kell.</p>
+    <button id="go" style="width:100%;margin-top:14px">Indulhat</button>
+    <p class="note">A gólszámok becslések, nem biztos kimenetelek. Fogadni csak annyit érdemes, amennyit el tudsz veszíteni.</p>
+  </section>
+
+  <div id="out"></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const SS=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const M={
+ claude:{name:'Claude',color:'var(--claude)',defModel:'claude-sonnet-4-5'},
+ gemini:{name:'Gemini',color:'var(--gemini)',defModel:'gemini-2.5-flash'},
+ gpt:{name:'ChatGPT',color:'var(--gpt)',defModel:'gpt-4.1'}
+};
+const ids={claude:['kClaude','mClaude'],gemini:['kGemini','mGemini'],gpt:['kGpt','mGpt']};
+
+/* ---------- PIN ---------- */
+async function hash(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kr:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(const c of 'kr:'+s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+h}
+}
+function showLock(mode){
+  $('lock').classList.remove('hide');$('app').classList.add('hide');
+  $('lock').dataset.mode=mode;$('pin').value='';$('pin2').value='';$('lockErr').textContent='';
+  $('pin2').classList.toggle('hide',mode==='enter');
+  $('lockTitle').textContent=mode==='enter'?'PIN-kód':'Adj meg egy új PIN-kódot';
+  $('lockBtn').textContent=mode==='enter'?'Belépés':'PIN mentése';
+  $('pin').focus();
+}
+$('lockBtn').onclick=async()=>{
+  const mode=$('lock').dataset.mode,p=$('pin').value;
+  if(mode==='enter'){
+    if(await hash(p)===LS('pinHash'))openApp();
+    else $('lockErr').textContent='Hibás PIN.';
+  }else{
+    if(p.length<4){$('lockErr').textContent='Legalább 4 számjegy kell.';return}
+    if(p!==$('pin2').value){$('lockErr').textContent='A két PIN nem egyezik.';return}
+    SS('pinHash',await hash(p));openApp();
+  }
+};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('lock').dataset.mode==='enter')$('lockBtn').click()});
+function openApp(){$('lock').classList.add('hide');$('app').classList.remove('hide');loadSettings()}
+showLock(LS('pinHash')?'enter':'create');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&LS('pinHash'))showLock('enter')});
+
+/* ---------- Beállítások ---------- */
+function loadSettings(){
+  for(const k in ids){$(ids[k][0]).value=LS('key_'+k);$(ids[k][1]).value=LS('model_'+k)||M[k].defModel}
+  $('matches').value=LS('matches');$('bk').value=LS('bk')||'tippmix.hu';$('pmin').value=LS('pmin')||'65';$('pminv').textContent=$('pmin').value+'%';
+}
+$('pmin').addEventListener('input',()=>{$('pminv').textContent=$('pmin').value+'%';SS('pmin',$('pmin').value)});
+$('setBtn').onclick=()=>$('settings').classList.toggle('hide');
+$('saveSet').onclick=()=>{for(const k in ids){SS('key_'+k,$(ids[k][0]).value.trim());SS('model_'+k,$(ids[k][1]).value.trim())}$('settings').classList.add('hide')};
+$('chPin').onclick=()=>showLock('create');
+$('wipe').onclick=()=>{if($('wipe').dataset.sure){try{localStorage.clear()}catch(e){}location.reload()}else{$('wipe').dataset.sure=1;$('wipe').textContent='Biztos? Nyomd meg újra'}};
+
+/* ---------- API-hívások ---------- */
+const SYS='Egy háromtagú focielemző kerekasztal tagja vagy (Claude, Gemini, ChatGPT). Magyarul válaszolj. A vita kizárólag a TELJES MECCSEN (rendes játékidő, hosszabbítás és tizenegyes párbaj nélkül) szerzett gólok összegéről szól, legfeljebb 2 meccsre. A győztesről, a pontos eredményről és minden másról ne beszélj. Meccsenként add meg: a várható összes gólszámot, a 0-1, 2-3 és 4+ gól valószínűségét %-ban, majd válassz EGY gólszám-fogadást (pl. Over 1.5, Over 2.5, Under 3.5, vagy gólszám-sáv) a hozzá tartozó szorzóval. A szorzót a megadott infóból vagy a keresésből vedd; ha nem találsz, becsüld a valószínűségedből (1 / valószínűség), és jelöld egyértelműen BECSÜLT szorzónak. Cél: a két meccs kiválasztott szorzójának szorzata (az összesített szorzó) 2.00 és 3.00 közé essen. Ha ez a két választásoddal nem jön ki, módosíts a vonalon (pl. Over 1.5 helyett Over 2.5), és írd le, miért. Add meg az összesített szorzót is, és a két fogadás együttes nyerési esélyét (a két valószínűség szorzata). Nincs élő adatod, ezt vedd figyelembe, és jelezd a bizonytalanságot. Tömör légy, max. kb. 300 szó. Ne ígérj biztos kimenetelt.';
+async function ask(k,prompt,search){
+  if(search===undefined)search=$('web').checked;
+  const key=LS('key_'+k),model=LS('model_'+k)||M[k].defModel;
+  const sys=SYS+(search?' Van webes keresésed: a becslés előtt nézd meg a csapatok friss gólátlagát (szerzett és kapott), a hazai/idegenbeli gólstatisztikát, az egymás elleni meccsek gólszámát, a sérülteket, eltiltásokat, várható kezdőt, a piaci Over/Under oddsokat és az időjárást, és említsd meg, mit találtál.':'');
+  let r,j;
+  if(k==='claude'){
+    const body={model,max_tokens:search?3000:1500,system:sys,messages:[{role:'user',content:prompt}]};
+    if(search)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:5}];
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    return j.content.filter(c=>c.type==='text').map(c=>c.text||'').join('');
+  }
+  if(k==='gemini'){
+    const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:prompt}]}]};
+    if(search)body.tools=[{google_search:{}}];
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    return (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  }
+  if(search){
+    r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model,instructions:sys,input:prompt,tools:[{type:'web_search'}]})});
+    j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    return (j.output||[]).filter(o=>o.type==='message').flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('');
+  }
+  r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:prompt}]})});
+  j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+  return j.choices[0].message.content;
+}
+
+/* ---------- Vita ---------- */
+function card(k,text,err,cls){
+  const d=document.createElement('div');d.className='msg '+(err?'err ':'')+(cls||'');d.style.setProperty('--c',M[k].color);
+  d.innerHTML='<b></b><div class="t"></div>';d.firstChild.textContent=M[k].name;d.lastChild.textContent=text;
+  $('out').appendChild(d);return d;
+}
+function head(t){const h=document.createElement('div');h.className='round';h.textContent=t;$('out').appendChild(h)}
+
+$('go').onclick=async()=>{
+  let matches=$('matches').value.trim();
+  let ctx=$('ctx').value.trim();
+  const active=Object.keys(M).filter(k=>LS('key_'+k));
+  const n=matches.split('\n').filter(x=>x.trim()).length;
+  if(n>2){alert('Legfeljebb 2 meccset adhatsz meg. Most '+n+' van. Hagyd üresen a mezőt, ha a modellek keressék meg.');return}
+  if(!active.length){$('settings').classList.remove('hide');alert('Adj meg legalább egy API-kulcsot a beállításokban.');return}
+  SS('matches',matches);SS('bk',$('bk').value.trim());SS('pmin',$('pmin').value);
+  $('go').disabled=true;$('out').innerHTML='';
+  const pv=parseInt($('pmin').value);const pmin=isNaN(pv)?65:Math.min(100,Math.max(0,pv));
+  let base='';
+  const rounds=+$('rounds').value;
+  let last={};const history=[];
+  try{
+    if(!n){
+      head('Meccskeresés');
+      const pk=$('synth').value;const pick=active.includes(pk)?pk:active[0];
+      const today=new Date().toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+      const bk=$('bk').value.trim()||'tippmix.hu';
+      const dp='Ma '+today+' van. Keresd meg webes kereséssel a MA lejátszandó labdarúgó-mérkőzések kínálatát'+(bk?' a(z) '+bk+' oldalon elérhető nyilvános kínálatból (magyar Tippmix kínálat), ezt vedd alapul. Ha az oldalt nem éred el, vagy nem látod a mai listát, mondd meg őszintén, és használj nyilvános odds-összehasonlító oldalakat, ezt jelezd':'  (nyilvános odds-összehasonlító és eredményoldalakról)')+'. Csak a ma kezdődő meccsek jók, a tegnapiak és a holnapiak nem. '+(ctx?'Az én kérésem: '+ctx+'. ':'')+'Adj legfeljebb 5 jelöltet. Mindegyiknél: Hazai – Vendég, bajnokság, kezdési idő (magyar idő szerint), és ha megtalálod, az Over/Under gólvonal szorzók (1.5, 2.5, 3.5), és hogy honnan van a szorzó. Csak olyan meccset írj, ami tényleg szerepel a keresésedben, ne találj ki meccset vagy szorzót. Ha nem találsz, írd meg.';
+      const cand=await Promise.all(active.map(async k=>{try{return [k,{text:await ask(k,dp,true)}]}catch(e){return [k,{text:'Hiba: '+e.message,err:1}]}}));
+      for(const [k,v] of cand)card(k,v.text,v.err);
+      const ok=cand.filter(c=>!c[1].err);
+      if(!ok.length){card(pick,'Egyik modell sem tudott meccset keresni. Ellenőrizd a kulcsokat és a keresési engedélyt, vagy írd be a meccseket kézzel.',1);return}
+      const lists=ok.map(([k,v])=>'--- '+M[k].name+' jelöltjei ---\n'+v.text).join('\n\n');
+      const pp='Ma '+today+' van. Három elemző jelöltlistája:\n'+lists+'\n\nVálassz ki PONTOSAN 2 meccset, amelyek (1) ma kezdődnek, és lehetőleg több listán is szerepelnek, (2) gólszám-szorzóik elérhetők, és (3) a gólszám-fogadásaik szorzata 2.00 és 3.00 közé hozható. Válaszolj CSAK JSON-ban, magyarázat és markdown nélkül: {"matches":["Hazai – Vendég","Hazai – Vendég"],"info":"a két meccs bajnoksága, kezdési ideje és a listákban talált gólvonal-szorzók","why":"1 mondat indoklás"}';
+      let chosen;
+      try{
+        const raw=await ask(pick,pp,false);
+        chosen=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
+        if(!Array.isArray(chosen.matches)||!chosen.matches.length)throw new Error('üres lista');
+      }catch(e){card(pick,'Nem sikerült kiválasztani a meccseket ('+e.message+'). Írd be őket kézzel, vagy próbáld újra.',1);return}
+      matches=chosen.matches.slice(0,2).join('\n');
+      $('matches').value=matches;SS('matches',matches);
+      ctx=(ctx?ctx+'\n':'')+'A meccskereső lépés találatai (webes keresésből, nem ellenőrzött): '+(chosen.info||'');
+      card(pick,'Kiválasztott meccsek:\n'+matches+'\n\n'+(chosen.why||'')+'\n\nA szorzókat a keresés találta, nyisd meg az irodád kínálatát, és ellenőrizd őket fogadás előtt.',0);
+    }
+    base='Meccsek:\n'+matches+(ctx?'\n\nExtra infó:\n'+ctx:'');
+    base+='\n\nMinimális valószínűségi küszöb: '+pmin+'%. A kiválasztott gólszám-fogadásod becsült valószínűsége meccsenként legalább ennyi legyen. Add meg minden meccsnél a választásod becsült valószínűségét %-ban. Ha egy meccsen nincs ilyen fogadás, mondd ki őszintén, ne válassz küszöb alattit. A végső értékelésnél ez kötelező szempont.';
+
+    for(let r=1;r<=rounds;r++){
+      head(r===1?'1. kör: első vélemények':r+'. kör: reagálás egymásra');
+      const res=await Promise.all(active.map(async k=>{
+        let p=base+'\n\nAdd meg az első becslésedet a két meccs összes gólszámáról, a választott gólszám-fogadásaidat és az összesített szorzót (cél: 2.00-3.00).';
+        if(r>1){
+          const others=active.filter(o=>o!==k).map(o=>`--- ${M[o].name} legutóbbi véleménye ---\n${last[o]?.text||'(nem válaszolt)'}`).join('\n\n');
+          p=base+'\n\nA többiek véleménye:\n'+others+'\n\nReagálj: miben értesz egyet, miben nem a gólszám-becslésekkel kapcsolatban, és mi a frissített választásod meccsenként (fogadás, szorzó, valószínűség) és az összesített szorzó (cél: 2.00-3.00)? Ha nincs változás, azt is írd.';
+        }
+        try{return [k,{text:await ask(k,p)}]}catch(e){return [k,{text:'Hiba: '+e.message,err:1}]}
+      }));
+      last={};
+      for(const [k,v] of res){card(k,v.text,v.err);if(!v.err)last[k]=v;history.push(`[${r}. kör – ${M[k].name}]\n${v.text}`)}
+    }
+    const s=$('synth').value;const sk=active.includes(s)?s:active[0];
+    head('Összegzés');
+    try{
+      const t=await ask(sk,base+'\n\nA teljes vita:\n'+history.join('\n\n')+'\n\nÍrj záró összegzést csak a gólszámról: meccsenként a konszenzus várható gólszám és a legjobban támogatott gólszám-fogadás szorzóval (jelöld, ha a szorzó becsült). Add meg az ajánlott kombinációt az összesített szorzóval, ami 2.00 és 3.00 közé essen, az együttes nyerési esélyt, és egy tartalék kombinációt. Ha a modellek nem értenek egyet, írd le, hol, és hol a legnagyobb a bizonytalanság. Ha nincs olyan kombináció, ami a 2.00-3.00 sávba esik, mondd ki őszintén. Minden ajánlott fogadásnál add meg a három modell becsléseinek átlagát (konszenzus-valószínűség), és csak olyat ajánlj, amelynél ez eléri a megadott minimális valószínűségi küszöböt. Ha egy fogadás a küszöb alatt marad, jelöld egyértelműen, és ne ajánld. Add meg a két fogadás együttes valószínűségét is.',false);
+      card(sk,t,0,'final');
+    }catch(e){card(sk,'Hiba: '+e.message,1)}
+  }finally{$('go').disabled=false}
+};
+</script>
+</body>
+</html>

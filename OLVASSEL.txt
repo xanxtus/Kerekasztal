@@ -1,0 +1,46 @@
+KEREKASZTAL - Android APK epitese GitHub Actions-szel (Android Studio nelkul)
+
+A HIBA OKA ("No file matched for Gradle build files")
+  A setup-java "cache: gradle" beallitasa *.gradle fajlokat keres, de a repositoryban nem volt android
+  mappa. Ebben a csomagban a teljes Capacitor Android-projekt benne van (android mappa: gradlew,
+  gradlew.bat, gradle/wrapper/*, settings.gradle, build.gradle, app/build.gradle), es a
+  munkafolyamatban nincs gradle cache.
+
+FELTOLTES (a repository: xanxtus/kerekasztal)
+  Az "Add file > Upload files" egyszerre max. 100 fajlt fogad, ezert KET MENETBEN toltsd fel:
+  1. menet: az "android" mappa (64 fajl). Commit changes.
+  2. menet: minden mas: www, resources, .github, package.json, package-lock.json,
+     capacitor.config.json, .gitignore, OLVASSEL.txt. Commit changes.
+  Ha a regi .github/workflows/ alatt mas workflow is van (pl. build-apk.yml), torold, hogy ne fusson ketszer.
+  A .github/workflows/android.yml tartalmat ellenorizd (Edit this file), hogy az ujra csereltd.
+
+BUILD INDITASA
+  Actions fül > "Android APK" > Run workflow (zold gomb). Kb. 5-10 perc.
+  Zold pipa utan a futas aljan, az Artifacts reszben: kerekasztal-apk (zip), benne kerekasztal.apk.
+
+EZ A VERZIO (7/javitott) - MI VALTOZOTT
+  - POTOLVA: android/app/src/main/res/values/colors.xml. A styles.xml hivatkozik a colorPrimary,
+    colorPrimaryDark es colorAccent szinekre, de a fajl hianyzott, ezert a build "resource not found"
+    hibaval elbukott volna.
+  - android/gradle.properties: a Gradle memoriakorlat 1536m -> 2048m (biztonsagosabb a CI-n).
+  - package.json: "sync" es "build:apk" parancsok hozzaadva (a build menete nem valtozott).
+  - Ellenorizve: npm ci es cap sync lefut, nincs hianyzo @color/@drawable/@mipmap/@string hivatkozas.
+  - Az android mappa most 65 fajl, a masik menetben a tobbi. Mindketto 100 alatt van.
+
+A WORKFLOW (android.yml) MOST HIBATURO
+  - setup-java@v5, gradle cache nelkul (ez okozta a "No file matched for Gradle build files" hibat).
+  - Ha az android mappa hianyos (hianyzik a gradlew, a wrapper jar, a build.gradle stb.), a workflow
+    tiszta Android projektet general Capacitorral, igy a build akkor is lefut.
+  - Ha a colors.xml hianyzik, a workflow potolja.
+  - Az Android licenceket elfogadja, es az APK-t akkor is megtalalja, ha a fajlneve mas.
+  - Ha a log tovabbra is a regi hibat mutatja ("cache: gradle"), akkor a repoban a REGI workflow fut.
+    Nyisd meg a .github/workflows/ mappat, TOROLD a tobbi fajlt (pl. build-apk.yml), es csak az
+    android.yml maradjon. A regi futast ne inditsd ujra, hanem: Actions > Android APK > Run workflow.
+
+TELEPITES
+  kerekasztal.apk a telefonra, koppints ra, engedelyezd az ismeretlen forrasbol valo telepitest.
+  Az appban allitsd be a PIN-t es az API-kulcsokat.
+
+HIBA ESETEN
+  Nyisd meg a piros lepest az Actions futasban, es masold a hibauzenet szoveget a Claude chatbe.
+  Az APK debug kulccsal alairt: szemelyes hasznalatra jo, Play Store-ra nem.
