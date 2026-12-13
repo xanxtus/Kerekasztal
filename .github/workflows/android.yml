@@ -1,4 +1,3 @@
-
 name: Kerekasztal Android APK
 
 on:
@@ -31,7 +30,7 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          cp kerekasztal.html www/index.html
 
       - name: Add Android platform
         run: |
@@ -48,8 +47,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk kerekasztal.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Kerekasztal-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: kerekasztal.apk
+          if-no-files-found: error
