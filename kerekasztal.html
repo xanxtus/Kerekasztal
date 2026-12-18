@@ -201,7 +201,22 @@ $('go').onclick=async()=>{
   const rounds=+$('rounds').value;
   let last={};const history=[];
   try{
-    if(!n){
+    const dayKey=new Date().toLocaleDateString('en-CA');
+    const dailyKey='kerekasztal_daily_picks';
+    let dailyRecord=null;
+    try{dailyRecord=JSON.parse(LS(dailyKey)||'null')}catch(e){}
+    if(!n && dailyRecord && dailyRecord.date===dayKey){
+      if(Array.isArray(dailyRecord.matches) && dailyRecord.matches.length){
+        matches=dailyRecord.matches.slice(0,2).join('\n');
+        $('matches').value=matches;
+        ctx=(ctx?ctx+'\n':'')+'Mai korábban kiválasztott mérkőzések friss ellenőrzése kezdés előtt. Új mérkőzést ma már ne válassz.';
+        card('gpt','A mai legfeljebb két kiválasztott mérkőzés már rögzítve van. Most kizárólag ezek friss híreit, hiányzóit és kezdőcsapatait ellenőrizzük újra.',0);
+      }else{
+        card('gpt','A mai ellenőrzés nem talált megfelelő mérkőzést. A napi kiválasztási keret lezárva; új jelöltet ma már nem veszünk fel.',0);
+        return;
+      }
+    }
+    if(!n && !(dailyRecord && dailyRecord.date===dayKey)){
       head('Meccskeresés');
       const pk=$('synth').value;const pick=active.includes(pk)?pk:active[0];
       const today=new Date().toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
@@ -217,9 +232,14 @@ $('go').onclick=async()=>{
       try{
         const raw=await ask(pick,pp,false);
         chosen=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
-        if(!Array.isArray(chosen.matches)||!chosen.matches.length)throw new Error('üres lista');
+        if(!Array.isArray(chosen.matches))throw new Error('hibás lista');
       }catch(e){card(pick,'Nem sikerült kiválasztani a meccseket ('+e.message+'). Írd be őket kézzel, vagy próbáld újra.',1);return}
       matches=chosen.matches.slice(0,2).join('\n');
+      try{SS(dailyKey,JSON.stringify({date:dayKey,matches:chosen.matches.slice(0,2),info:chosen.info||''}))}catch(e){}
+      if(!matches){
+        card(pick,'A mai Tippmix-kínálatban nem találtam megfelelő 2,5 gól feletti mérkőzést. Ma nincs ajánlás.',0);
+        return;
+      }
       $('matches').value=matches;SS('matches',matches);
       ctx=(ctx?ctx+'\n':'')+'A meccskereső lépés találatai (webes keresésből, nem ellenőrzött): '+(chosen.info||'');
       card(pick,'Kiválasztott meccsek:\n'+matches+'\n\n'+(chosen.why||'')+'\n\nA szorzókat a keresés találta, nyisd meg az irodád kínálatát, és ellenőrizd őket fogadás előtt.',0);
