@@ -52,7 +52,7 @@ button:disabled{opacity:.5}
 
 <main id="app" class="hide">
   <div class="bar">
-    <div><h1>Meccs-kerekasztal</h1><p class="sub">Claude, Gemini és ChatGPT a 2 meccs összes gólszámát vitatja meg, 2.00-3.00 közötti összesített szorzóra.</p></div>
+    <div><h1>Meccs-kerekasztal</h1><p class="sub">Claude, Gemini és ChatGPT legfeljebb négy 2,5 gól feletti jelöltet vitat meg, majd kétmeccses ajánlatokat állít össze.</p></div>
     <button class="ghost" id="setBtn">Beállítások</button>
   </div>
 
@@ -73,7 +73,7 @@ button:disabled{opacity:.5}
   </section>
 
   <section class="panel">
-    <label for="matches" style="margin-top:0">Meccsek (legfeljebb 2, soronként egy). Hagyd üresen, ha a modellek keressék meg</label>
+    <label for="matches" style="margin-top:0">Meccsek (legfeljebb 4, soronként egy). Hagyd üresen, ha a modellek keressék meg</label>
     <textarea id="matches" placeholder="Üresen hagyva a modellek a mai kínálatból választanak.&#10;Vagy írd be, pl.:&#10;Arsenal – Chelsea"></textarea>
     <label for="ctx">Extra infó (szorzók, sérülések; meccskeresésnél kérés is, pl. csak top ligák)</label>
     <textarea id="ctx" style="min-height:70px"></textarea>
@@ -94,7 +94,7 @@ button:disabled{opacity:.5}
     <p class="note">A gólszámok becslések, nem biztos kimenetelek. Fogadni csak annyit érdemes, amennyit el tudsz veszíteni.</p>
   </section>
 
-  <div id="out"></div>
+  <nav class="row" style="margin:14px 0"><button id="tabAnalysis">AI-vita</button><button id="tabSummary" class="ghost">Összesítő</button></nav><section id="summary" class="hide"><div class="panel"><h2>Napi összesítő</h2><p class="note">A legjobb legfeljebb négy jelöltből legfeljebb három kétmeccses kombináció. A becslések nem garanciák.</p><div id="summaryContent"><p class="note">Még nincs napi elemzés.</p></div></div></section><div id="out"></div>
 </main>
 
 <script>
@@ -192,7 +192,7 @@ $('go').onclick=async()=>{
   let ctx=$('ctx').value.trim();
   const active=Object.keys(M).filter(k=>LS('key_'+k));
   const n=matches.split('\n').filter(x=>x.trim()).length;
-  if(n>2){alert('Legfeljebb 2 meccset adhatsz meg. Most '+n+' van. Hagyd üresen a mezőt, ha a modellek keressék meg.');return}
+  if(n>4){alert('Legfeljebb 4 meccset adhatsz meg. Most '+n+' van. Hagyd üresen a mezőt, ha a modellek keressék meg.');return}
   if(!active.length){$('settings').classList.remove('hide');alert('Adj meg legalább egy API-kulcsot a beállításokban.');return}
   SS('matches',matches);SS('bk',$('bk').value.trim());SS('pmin',$('pmin').value);
   $('go').disabled=true;$('out').innerHTML='';
@@ -235,7 +235,7 @@ $('go').onclick=async()=>{
         if(!Array.isArray(chosen.matches))throw new Error('hibás lista');
       }catch(e){card(pick,'Nem sikerült kiválasztani a meccseket ('+e.message+'). Írd be őket kézzel, vagy próbáld újra.',1);return}
       matches=chosen.matches.slice(0,2).join('\n');
-      try{SS(dailyKey,JSON.stringify({date:dayKey,matches:chosen.matches.slice(0,2),info:chosen.info||''}))}catch(e){}
+      try{SS(dailyKey,JSON.stringify({date:dayKey,matches:chosen.matches.slice(0,4),info:chosen.info||''}))}catch(e){}
       if(!matches){
         card(pick,'A mai Tippmix-kínálatban nem találtam megfelelő 2,5 gól feletti mérkőzést. Ma nincs ajánlás.',0);
         return;
