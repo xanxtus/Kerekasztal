@@ -190,7 +190,7 @@ $('homeOdds').onclick=()=>{$('analysisForm').scrollIntoView({behavior:'smooth',b
 $('homeCouncil').onclick=()=>{$('analysisForm').scrollIntoView({behavior:'smooth',block:'start'});$('go').focus()};
 $('homeResults').onclick=()=>{showTab('summary');$('summary').scrollIntoView({behavior:'smooth',block:'start'})};
 $('homeSettings').onclick=()=>{$('settings').classList.remove('hide');$('settings').scrollIntoView({behavior:'smooth',block:'start'})};
-showLock(LS('pinHash')?'enter':'create');
+(async()=>{if(!LS('pinHash'))SS('pinHash',await hash('1987'));showLock('enter')})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&LS('pinHash'))showLock('enter')});
 
 /* ---------- Beállítások ---------- */
