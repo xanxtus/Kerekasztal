@@ -52,7 +52,7 @@ button:disabled{opacity:.5}
 
 <main id="app" class="hide">
   <div class="bar">
-    <div><h1>Meccs-kerekasztal</h1><p class="sub">Claude, Gemini és ChatGPT legfeljebb négy 2,5 gól feletti jelöltet vitat meg, majd kétmeccses ajánlatokat állít össze.</p></div>
+    <div><h1>Meccs-kerekasztal</h1><p class="sub">Claude, Gemini és ChatGPT minden mérkőzést pontosan három vitakörben vitat meg, majd kétmeccses ajánlatokat állít össze.</p></div>
     <button class="ghost" id="setBtn">Beállítások</button>
   </div>
 
@@ -79,11 +79,9 @@ button:disabled{opacity:.5}
     <textarea id="ctx" style="min-height:70px"></textarea>
     <label for="bk">Kínálat forrása (alapból a Tippmix nyilvános oldala)</label>
     <input id="bk" placeholder="tippmix.hu">
-    <div class="row">
-      <div><label for="rounds">Vitakörök</label>
-        <select id="rounds"><option value="1">1 (csak vélemények)</option><option value="2" selected>2</option><option value="3">3</option></select></div>
-      <div><label for="synth">Összegzést írja</label>
-        <select id="synth"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="gpt">ChatGPT</option></select></div>
+    <div>
+      <label for="synth">Összegzést írja</label>
+      <select id="synth"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="gpt">ChatGPT</option></select>
     </div>
     <h2 style="margin-top:18px">Automatikus napi elemzés</h2><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input id="autoDaily" type="checkbox" style="width:auto"> Napi elemzés automatikus időzítése</label><div class="row"><div><label for="dailyTime">Indítás időpontja (magyar idő)</label><input id="dailyTime" type="time" value="14:00"></div><div><label for="minKickoff">Legkorábbi kezdés</label><input id="minKickoff" type="time" value="14:30"></div></div><p class="note">A beállításokat elmentjük. A háttérben, alkalmazás nélkül futó napi indítást a később elkészülő szerver fogja végrehajtani.</p><label for="pmin">Minimális valószínűség fogadásonként: <b id="pminv">65%</b></label>
     <input id="pmin" type="range" min="0" max="100" step="1" value="65" style="padding:0;height:32px;accent-color:var(--gemini)">
@@ -265,7 +263,7 @@ $('go').onclick=async()=>{
   $('go').disabled=true;$('out').innerHTML='';
   const pv=parseInt($('pmin').value);const pmin=isNaN(pv)?65:Math.min(100,Math.max(0,pv));
   let base='';
-  const rounds=+$('rounds').value;
+  const rounds=3;
   let last={};const history=[];
   try{
     const now=new Date(); const dayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
