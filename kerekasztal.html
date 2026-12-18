@@ -310,8 +310,18 @@ $('go').onclick=async()=>{
     const s=$('synth').value;const sk=active.includes(s)?s:active[0];
     head('Összegzés');
     try{
-      const t=await ask(sk,base+'\n\nA teljes vita:\n'+history.join('\n\n')+'\n\nÍrj záró összegzést csak a gólszámról: meccsenként a konszenzus várható gólszám és a legjobban támogatott gólszám-fogadás szorzóval (jelöld, ha a szorzó becsült). Add meg az ajánlott kombinációt az összesített szorzóval, ami 2.00 és 3.00 közé essen, az együttes nyerési esélyt, és egy tartalék kombinációt. Ha a modellek nem értenek egyet, írd le, hol, és hol a legnagyobb a bizonytalanság. Ha nincs olyan kombináció, ami a 2.00-3.00 sávba esik, mondd ki őszintén. Minden ajánlott fogadásnál add meg a három modell becsléseinek átlagát (konszenzus-valószínűség), és csak olyat ajánlj, amelynél ez eléri a megadott minimális valószínűségi küszöböt. Ha egy fogadás a küszöb alatt marad, jelöld egyértelműen, és ne ajánld. Add meg a két fogadás együttes valószínűségét is.',false);
+      const t=await ask(sk,base+'\n\nA teljes vita:\n'+history.join('\n\n')+'\n\nA teljes vita alapján készíts rangsort a legjobb legfeljebb 4 jelöltről. Kizárólag Over 2.5 fogadás szerepelhet. Minden jelöltnél a három AI becslésének konszenzusát add meg százalékban, az aktuális Tippmix Over 2.5 oddsot (ha nincs hitelesen ellenőrizve, odds=null), a kezdési időt, rövid indoklást és forrásokat. Ne találj ki hiányzó adatot. Csak olyan jelölt legyen a rangsorban, amelynél a konszenzus eléri a minimális küszöböt és az információk elég frissek. Válaszolj KIZÁRÓLAG érvényes JSON-nal, markdown nélkül, pontosan ebben a szerkezetben: {"candidates":[{"match":"Hazai – Vendég","odds":1.75,"probability":72,"kickoff":"18:00","confidence":"magas/közepes","reason":"rövid indok","source":"forrásnév és URL"}]}. A candidates tömb legfeljebb 4 elemet tartalmazhat. Ha nincs megfelelő, üres tömböt adj. A probability 0 és 100 közötti szám, az odds csak ténylegesen ellenőrzött Tippmix odds lehet, egyébként null.',false);
       card(sk,t,0,'final');
+      try{
+        const raw=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);
+        const structured=JSON.parse(raw);
+        if(Array.isArray(structured.candidates)){
+          SS('kerekasztal_summary_'+dayKey,JSON.stringify(structured));
+          renderSummary(structured);
+          showTab('summary');
+        }else renderSummary(null);
+      }catch(e){renderSummary(null)}
+
     }catch(e){card(sk,'Hiba: '+e.message,1)}
   }finally{$('go').disabled=false}
 };
