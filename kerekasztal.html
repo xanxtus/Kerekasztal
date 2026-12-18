@@ -227,7 +227,7 @@ $('go').onclick=async()=>{
       const ok=cand.filter(c=>!c[1].err);
       if(!ok.length){card(pick,'Egyik modell sem tudott meccset keresni. Ellenőrizd a kulcsokat és a keresési engedélyt, vagy írd be a meccseket kézzel.',1);return}
       const lists=ok.map(([k,v])=>'--- '+M[k].name+' jelöltjei ---\n'+v.text).join('\n\n');
-      const pp='Ma '+today+' van. Három elemző jelöltlistája:\n'+lists+'\n\nVálassz ki LEGFEJLEBB 2 meccset, amelyek (1) ma kezdődnek, (2) a Tippmix aktuális kínálatában ténylegesen szerepelnek, (3) az Over 2,5 piac pontos Tippmix oddsát megtalálták. Ne válassz más piacot és ne erőltesd a két hely feltöltését. Ha csak egy jó jelölt van, egyet válassz; ha nincs, üres listát adj vissza. Válaszolj CSAK JSON-ban, magyarázat és markdown nélkül: {"matches":["Hazai – Vendég","Hazai – Vendég"],"info":"a két meccs bajnoksága, kezdési ideje és a listákban talált gólvonal-szorzók","why":"1 mondat indoklás"}';
+      const pp='Ma '+today+' van. Három elemző jelöltlistája:\\n'+lists+'\\n\\nVálaszd ki a LEGJOBB LEGFEJLEBB 4 meccset az összes jelöltből, rangsorold a 2,5 gól feletti piac elemzési minősége és a bizonyítékok erőssége alapján. Csak a Tippmix aktuális kínálatában szereplő, ténylegesen ellenőrzött Over 2,5 oddsszal rendelkező meccs kerülhet be. Ha csak 1-3 megfelelő van, annyit adj vissza; ha nincs, üres listát. Válaszolj CSAK JSON-ban: {"matches":["Hazai – Vendég"],"info":"minden meccs oddsával, kezdésével és forrásával","why":"rövid rangsorolási indok"}';
       let chosen;
       try{
         const raw=await ask(pick,pp,false);
