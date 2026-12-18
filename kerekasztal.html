@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#14213D">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#EEF2F6;--ink:#14213D;--mut:#5B6B85;--card:#fff;--line:#D5DDE8;--claude:#6B4EFF;--gemini:#1A73E8;--gpt:#0F9D75;--bad:#C0392B}
-@media (prefers-color-scheme:dark){:root{--bg:#0E1626;--ink:#E7EDF7;--mut:#8FA0BC;--card:#16223A;--line:#26354F}}
+:root{--bg:#071B3A;--ink:#EAF4FF;--mut:#A9C3E4;--card:#0D2B55;--line:#23609A;--claude:#FF9B42;--gemini:#42A5F5;--gpt:#31D6B0;--bad:#FF7777;--accent:#16B9FF}
+@media (prefers-color-scheme:light){:root{color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#124C8B 0%,#082B59 42%,#04152F 100%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:720px;margin:0 auto;padding:16px}
 h1{font-size:1.5rem;margin:8px 0 2px;letter-spacing:-.01em}
 h2{font-size:1.05rem;margin:0 0 8px}
@@ -85,7 +85,7 @@ button:disabled{opacity:.5}
       <div><label for="synth">Összegzést írja</label>
         <select id="synth"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="gpt">ChatGPT</option></select></div>
     </div>
-    <label for="pmin">Minimális valószínűség fogadásonként: <b id="pminv">65%</b></label>
+    <h2 style="margin-top:18px">Automatikus napi elemzés</h2><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input id="autoDaily" type="checkbox" style="width:auto"> Napi elemzés automatikus időzítése</label><div class="row"><div><label for="dailyTime">Indítás időpontja (magyar idő)</label><input id="dailyTime" type="time" value="14:00"></div><div><label for="minKickoff">Legkorábbi kezdés</label><input id="minKickoff" type="time" value="14:30"></div></div><p class="note">A beállításokat elmentjük. A háttérben, alkalmazás nélkül futó napi indítást a később elkészülő szerver fogja végrehajtani.</p><label for="pmin">Minimális valószínűség fogadásonként: <b id="pminv">65%</b></label>
     <input id="pmin" type="range" min="0" max="100" step="1" value="65" style="padding:0;height:32px;accent-color:var(--gemini)">
     <p class="note" style="margin:2px 0 0">A modellek csak olyan gólszám-fogadást ajánlhatnak, amit legalább ennyire valószínűnek tartanak. 0% = nincs szűrés. Javasolt érték: 65%. A 2.00-3.00 összesített szorzóhoz 2 meccsnél általában 58-71% körüli érték fér össze, 80% fölött nincs ilyen kombináció.</p>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:14px"><input id="web" type="checkbox" checked style="width:auto"> Webes keresés (gólstatisztika, sérültek, oddsok)</label>
@@ -94,7 +94,7 @@ button:disabled{opacity:.5}
     <p class="note">A gólszámok becslések, nem biztos kimenetelek. Fogadni csak annyit érdemes, amennyit el tudsz veszíteni.</p>
   </section>
 
-  <nav class="row" style="margin:14px 0"><button id="tabAnalysis">AI-vita</button><button id="tabSummary" class="ghost">Összesítő</button></nav><section id="summary" class="hide"><div class="panel"><h2>Napi összesítő</h2><p class="note">A legjobb legfeljebb négy jelöltből legfeljebb három kétmeccses kombináció. A becslések nem garanciák.</p><div id="summaryContent"><p class="note">Még nincs napi elemzés.</p></div></div></section><div id="out"></div>
+  <nav class="row" style="margin:14px 0"><button id="tabAnalysis">AI-vita</button><button id="tabSummary" class="ghost">Összesítő</button><button id="tabNotifications" class="ghost">Értesítések</button></nav><section id="notifications" class="hide"><div class="panel"><h2>Értesítési központ</h2><p class="note">Itt jelennek meg a napi elemzés, az ajánlások és a mérkőzés-ellenőrzések értesítései.</p><div class="row"><button id="enableNotifications">Értesítések engedélyezése</button><button id="clearNotifications" class="ghost">Lista törlése</button></div><div id="notificationStatus" class="note" aria-live="polite">Értesítési engedély nincs ellenőrizve.</div><div id="notificationList"><p class="note">Még nincs értesítés.</p></div><p class="note">A valódi, alkalmazás bezárása mellett is érkező push értesítésekhez Firebase Cloud Messaging és háttérszerver szükséges. Ez a kapcsolat még nincs bekötve.</p></div></section><section id="summary" class="hide"><div class="panel"><h2>Napi összesítő</h2><p class="note">A legjobb legfeljebb négy jelöltből legfeljebb három kétmeccses kombináció. A becslések nem garanciák.</p><div id="summaryContent"><p class="note">Még nincs napi elemzés.</p></div></div></section><div id="out"></div>
 </main>
 
 <script>
@@ -140,18 +140,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&LS('pinHas
 /* ---------- Beállítások ---------- */
 function loadSettings(){
   for(const k in ids){$(ids[k][0]).value=LS('key_'+k);$(ids[k][1]).value=LS('model_'+k)||M[k].defModel}
+  $('autoDaily').checked=LS('autoDaily')==='true';$('dailyTime').value=LS('dailyTime')||'14:00';$('minKickoff').value=LS('minKickoff')||'14:30';
   $('matches').value=LS('matches');$('bk').value=LS('bk')||'tippmix.hu';$('pmin').value=LS('pmin')||'65';$('pminv').textContent=$('pmin').value+'%';
   const d=new Date();const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   try{const saved=JSON.parse(LS('kerekasztal_summary_'+key)||'null');if(saved)renderSummary(saved)}catch(e){}
 }
 $('pmin').addEventListener('input',()=>{$('pminv').textContent=$('pmin').value+'%';SS('pmin',$('pmin').value)});
 $('setBtn').onclick=()=>$('settings').classList.toggle('hide');
-$('saveSet').onclick=()=>{for(const k in ids){SS('key_'+k,$(ids[k][0]).value.trim());SS('model_'+k,$(ids[k][1]).value.trim())}$('settings').classList.add('hide')};
+$('saveSet').onclick=()=>{for(const k in ids){SS('key_'+k,$(ids[k][0]).value.trim());SS('model_'+k,$(ids[k][1]).value.trim())}SS('autoDaily',$('autoDaily').checked?'true':'false');SS('dailyTime',$('dailyTime').value||'14:00');SS('minKickoff',$('minKickoff').value||'14:30');$('settings').classList.add('hide')};
 $('chPin').onclick=()=>showLock('create');
 $('wipe').onclick=()=>{if($('wipe').dataset.sure){try{localStorage.clear()}catch(e){}location.reload()}else{$('wipe').dataset.sure=1;$('wipe').textContent='Biztos? Nyomd meg újra'}};
 
 /* ---------- API-hívások ---------- */
-const SYS='Te a Kerekasztal háromtagú futballelemző tanácsának egyik tagja vagy (Claude, Gemini vagy ChatGPT). Magyarul válaszolj. A rendszer kizárólag a TELJES MÉRKŐZÉSEN (rendes játékidő + ráadás, hosszabbítás és tizenegyespárbaj nélkül) esett gólok 2,5 feletti piacát vizsgálja. Kizárólag a Tippmix aktuális kínálatában ténylegesen szereplő mérkőzésekről beszélj. Naponta legfeljebb NÉGY jelölt vizsgálható meg; ne töltsd fel a keretet gyenge jelöltekkel. Ezekből az összesítő legfeljebb három kétmeccses ajánlatot állít össze. Csak akkor javasolj mérkőzést, ha a Tippmixen ellenőrizhető az Over 2,5 piac és annak aktuális oddsa. Ne találj ki mérkőzést, oddsot, sérültet vagy hírt. Minden tényhez adj forrást, URL-t vagy pontos oldalnevet és közzétételi/frissítési időt; külön jelöld a megerősített hírt, a várható információt és a pletykát. Vizsgáld a csapatok utolsó 5-10 eredményét, lőtt/kapott góljait, hazai/idegenbeli gólátlagát, egymás elleni gólszámokat, sérülteket, eltiltottakat, várható/igazolt kezdőket, edzői nyilatkozatokat, hiteles helyi híreket, tabellahelyzetet, motivációt, pihenőidőt, időjárást és az Over 2,5 piaci oddsmozgását. Minden mérkőzésnél becsüld meg a 2,5 gól feletti esemény valószínűségét, és hasonlítsd össze a Tippmix oddsából számolt implicit valószínűséggel. A három modell vitassa meg egymás bizonyítékait és kockázatait. Ha nincs elég friss, ellenőrizhető információ vagy az odds/piac nem ellenőrizhető, utasítsd el a mérkőzést. Ne adj más gólszám-piacot és ne helyettesítsd más fogadással. A kezdés előtt újra ellenőrizd a friss híreket, hiányzókat és várható/kezdőcsapatot; a korábbi ajánlást vond vissza, ha új információ érdemben rontja a 2,5 feletti esélyt. A százalékos érték becslés, nem garancia. Ne ígérj biztos kimenetelt.';;
+const SYS='Te a Kerekasztal háromtagú futballelemző tanácsának egyik tagja vagy (Claude, Gemini vagy ChatGPT). Magyarul válaszolj. A rendszer kizárólag a TELJES MÉRKŐZÉSEN (rendes játékidő + ráadás, hosszabbítás és tizenegyespárbaj nélkül) esett gólok 2,5 feletti piacát vizsgálja. Kizárólag a Tippmix aktuális kínálatában ténylegesen szereplő mérkőzésekről beszélj. Naponta legfeljebb NÉGY jelölt vizsgálható meg; ne töltsd fel a keretet gyenge jelöltekkel. Kizárólag a beállított legkorábbi kezdési idő UTÁN kezdődő mérkőzéseket vizsgáld, Europe/Budapest időzóna szerint. Az összesítő pontosan KÉT különálló kétmeccses szelvényt állítson össze, lehetőleg négy különböző mérkőzésből; ha nincs négy megfelelő jelölt, ne találj ki hiányzó meccset. Csak akkor javasolj mérkőzést, ha a Tippmixen ellenőrizhető az Over 2,5 piac és annak aktuális oddsa. Ne találj ki mérkőzést, oddsot, sérültet vagy hírt. Minden tényhez adj forrást, URL-t vagy pontos oldalnevet és közzétételi/frissítési időt; külön jelöld a megerősített hírt, a várható információt és a pletykát. Vizsgáld a csapatok utolsó 5-10 eredményét, lőtt/kapott góljait, hazai/idegenbeli gólátlagát, egymás elleni gólszámokat, sérülteket, eltiltottakat, várható/igazolt kezdőket, edzői nyilatkozatokat, hiteles helyi híreket, tabellahelyzetet, motivációt, pihenőidőt, időjárást és az Over 2,5 piaci oddsmozgását. Minden mérkőzésnél becsüld meg a 2,5 gól feletti esemény valószínűségét, és hasonlítsd össze a Tippmix oddsából számolt implicit valószínűséggel. A három modell vitassa meg egymás bizonyítékait és kockázatait. Ha nincs elég friss, ellenőrizhető információ vagy az odds/piac nem ellenőrizhető, utasítsd el a mérkőzést. Ne adj más gólszám-piacot és ne helyettesítsd más fogadással. A kezdés előtt újra ellenőrizd a friss híreket, hiányzókat és várható/kezdőcsapatot; a korábbi ajánlást vond vissza, ha új információ érdemben rontja a 2,5 feletti esélyt. A százalékos érték becslés, nem garancia. Ne ígérj biztos kimenetelt.';;
 async function ask(k,prompt,search){
   if(search===undefined)search=$('web').checked;
   const key=LS('key_'+k),model=LS('model_'+k)||M[k].defModel;
@@ -189,14 +190,24 @@ function card(k,text,err,cls){
 }
 function head(t){const h=document.createElement('div');h.className='round';h.textContent=t;$('out').appendChild(h)}
 function showTab(which){
-  const summary=which==='summary';
+  const summary=which==='summary',notifications=which==='notifications';
   $('summary').classList.toggle('hide',!summary);
-  $('out').classList.toggle('hide',summary);
+  $('notifications').classList.toggle('hide',!notifications);
+  $('out').classList.toggle('hide',summary||notifications);
   $('tabSummary').classList.toggle('ghost',!summary);
-  $('tabAnalysis').classList.toggle('ghost',summary);
+  $('tabAnalysis').classList.toggle('ghost',summary||notifications);
+  $('tabNotifications').classList.toggle('ghost',!notifications);
 }
 $('tabAnalysis').onclick=()=>showTab('analysis');
 $('tabSummary').onclick=()=>showTab('summary');
+$('tabNotifications').onclick=()=>showTab('notifications');
+let appNotices=(()=>{try{return JSON.parse(LS('appNotices')||'[]')}catch(e){return []}})();
+function renderNotices(){const root=$('notificationList');root.innerHTML='';if(!appNotices.length){root.innerHTML='<p class="note">Még nincs értesítés.</p>';return}appNotices.slice().reverse().forEach(n=>{const el=document.createElement('div');el.className='msg';el.style.setProperty('--c','var(--accent)');const b=document.createElement('b');b.textContent=n.title;const p=document.createElement('div');p.className='t';p.textContent=n.time+' · '+n.body;el.append(b,p);root.appendChild(el)})}
+function addNotice(title,body){appNotices.push({title,body,time:new Date().toLocaleString('hu-HU',{timeZone:'Europe/Budapest'})});appNotices=appNotices.slice(-50);SS('appNotices',JSON.stringify(appNotices));renderNotices();if('Notification'in window&&Notification.permission==='granted'&&document.visibilityState==='visible'){try{new Notification(title,{body})}catch(e){}}}
+$('enableNotifications').onclick=async()=>{if(!('Notification'in window)){$('notificationStatus').textContent='Ez a környezet nem támogatja a böngészős értesítéseket. Android pushhoz FCM-integráció szükséges.';return}try{const p=await Notification.requestPermission();$('notificationStatus').textContent=p==='granted'?'Az eszközön megjelenő értesítések engedélyezve. Háttér-push még FCM-et igényel.':'Az értesítési engedély nem lett megadva.'}catch(e){$('notificationStatus').textContent='Nem sikerült engedélyt kérni: '+e.message}};
+$('clearNotifications').onclick=()=>{appNotices=[];SS('appNotices','[]');renderNotices()};
+renderNotices();
+
 function renderSummary(data){
   const root=$('summaryContent');root.innerHTML='';
   if(!data||!Array.isArray(data.candidates)||!data.candidates.length){
@@ -221,11 +232,18 @@ function renderSummary(data){
       pairs.push({a,b,total,joint:pa*pb});
   }
   pairs.sort((x,y)=>y.joint-x.joint);
-  const h=document.createElement('h3');h.textContent='Kétmeccses ajánlatok';root.appendChild(h);
-  if(!pairs.length){
-    const p=document.createElement('p');p.className='note';p.textContent='A négy jelöltből nem állítható össze 2,00–3,00 közötti összoddsú kétmeccses ajánlat ellenőrzött Tippmix-oddsokkal. Nem készítünk kitalált ajánlatot.';root.appendChild(p);return;
+  const h=document.createElement('h3');h.textContent='Két kétmeccses szelvény';root.appendChild(h);
+  let best=null;
+  for(let i=0;i<pairs.length;i++)for(let j=i+1;j<pairs.length;j++){
+    const a=pairs[i],b=pairs[j],names=[a.a.match,a.b.match,b.a.match,b.b.match].map(x=>x.toLowerCase());
+    if(new Set(names).size!==4)continue;
+    const score=a.joint*b.joint;
+    if(!best||score>best.score)best={a,b,score};
   }
-  pairs.slice(0,3).forEach((pair,i)=>{
+  if(!best){
+    const p=document.createElement('p');p.className='note';p.textContent='Nem áll rendelkezésre négy különböző, megfelelő és ellenőrzött mérkőzés két külön szelvényhez. Nem készítünk hiányzó vagy kitalált ajánlatot.';root.appendChild(p);return;
+  }
+  [best.a,best.b].forEach((pair,i)=>{
     const el=document.createElement('div');el.className='panel';
     const h=document.createElement('h3');h.textContent='Ajánlat '+(i+1);el.appendChild(h);
     const p=document.createElement('p');p.textContent=pair.a.match+' — Over 2,5 ('+Number(pair.a.odds).toFixed(2)+')\n'+pair.b.match+' — Over 2,5 ('+Number(pair.b.odds).toFixed(2)+')';el.appendChild(p);
@@ -268,9 +286,10 @@ $('go').onclick=async()=>{
     if(!n && !(dailyRecord && dailyRecord.date===dayKey)){
       head('Meccskeresés');
       const pk=$('synth').value;const pick=active.includes(pk)?pk:active[0];
-      const today=new Date().toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+      const today=new Date().toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long',timeZone:'Europe/Budapest'});
+      const minKickoff=$('minKickoff').value||'14:30';
       const bk=$('bk').value.trim()||'tippmix.hu';
-      const dp='Ma '+today+' van. Keresd meg webes kereséssel a MA lejátszandó labdarúgó-mérkőzések közül kizárólag azokat, amelyek a Tippmix aktuális kínálatában ténylegesen szerepelnek. Ha az oldalt nem éred el vagy nem tudod ellenőrizni a kínálatot, mondd ezt ki és NE találj ki meccset. Csak a ma kezdődő meccsek jók. '+(ctx?'Az én kérésem: '+ctx+'. ':'')+'Adj legfeljebb 5 jelöltet, de mindegyiknél kizárólag a Tippmixen ténylegesen ellenőrzött 2,5 gól feletti piacot és annak pontos aktuális oddsát add meg, a forrás URL-jével és ellenőrzési idővel. Hazai – Vendég, bajnokság, kezdési idő (magyar idő szerint), Tippmix Over 2,5 odds. Ha nem tudod a Tippmixen ellenőrizni, ne szerepeltesd. Ne adj más gólvonalat. Ha nincs ellenőrizhető jelölt, írd meg.';
+      const dp='Ma '+today+' van. Keresd meg webes kereséssel a MA lejátszandó labdarúgó-mérkőzések közül kizárólag azokat, amelyek a Tippmix aktuális kínálatában ténylegesen szerepelnek. A kezdési időt Europe/Budapest időzóna szerint értelmezd. KIZÁRÓLAG '+minKickoff+' UTÁN kezdődő mérkőzéseket válassz; a pontosan '+minKickoff+'-kor kezdődő mérkőzés sem megfelelő. Ha az oldalt nem éred el vagy nem tudod ellenőrizni a kínálatot, mondd ezt ki és NE találj ki meccset. Csak a ma kezdődő meccsek jók. '+(ctx?'Az én kérésem: '+ctx+'. ':'')+'Adj legfeljebb 5 jelöltet, de mindegyiknél kizárólag a Tippmixen ténylegesen ellenőrzött 2,5 gól feletti piacot és annak pontos aktuális oddsát add meg, a forrás URL-jével és ellenőrzési idővel. Hazai – Vendég, bajnokság, kezdési idő (magyar idő szerint), Tippmix Over 2,5 odds. Ha nem tudod a Tippmixen ellenőrizni, ne szerepeltesd. Ne adj más gólvonalat. Ha nincs ellenőrizhető jelölt, írd meg.';
       const cand=await Promise.all(active.map(async k=>{try{return [k,{text:await ask(k,dp,true)}]}catch(e){return [k,{text:'Hiba: '+e.message,err:1}]}}));
       for(const [k,v] of cand)card(k,v.text,v.err);
       const ok=cand.filter(c=>!c[1].err);
