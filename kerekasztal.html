@@ -207,7 +207,7 @@ $('go').onclick=async()=>{
     try{dailyRecord=JSON.parse(LS(dailyKey)||'null')}catch(e){}
     if(!n && dailyRecord && dailyRecord.date===dayKey){
       if(Array.isArray(dailyRecord.matches) && dailyRecord.matches.length){
-        matches=dailyRecord.matches.slice(0,2).join('\n');
+        matches=dailyRecord.matches.slice(0,4).join('\n');
         $('matches').value=matches;
         ctx=(ctx?ctx+'\n':'')+'Mai korábban kiválasztott mérkőzések friss ellenőrzése kezdés előtt. Új mérkőzést ma már ne válassz.';
         card('gpt','A mai legfeljebb két kiválasztott mérkőzés már rögzítve van. Most kizárólag ezek friss híreit, hiányzóit és kezdőcsapatait ellenőrizzük újra.',0);
@@ -234,7 +234,7 @@ $('go').onclick=async()=>{
         chosen=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
         if(!Array.isArray(chosen.matches))throw new Error('hibás lista');
       }catch(e){card(pick,'Nem sikerült kiválasztani a meccseket ('+e.message+'). Írd be őket kézzel, vagy próbáld újra.',1);return}
-      matches=chosen.matches.slice(0,2).join('\n');
+      matches=chosen.matches.slice(0,4).join('\n');
       try{SS(dailyKey,JSON.stringify({date:dayKey,matches:chosen.matches.slice(0,4),info:chosen.info||''}))}catch(e){}
       if(!matches){
         card(pick,'A mai Tippmix-kínálatban nem találtam megfelelő 2,5 gól feletti mérkőzést. Ma nincs ajánlás.',0);
