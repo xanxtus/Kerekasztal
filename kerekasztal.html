@@ -15,7 +15,7 @@ main{max-width:720px;margin:0 auto;padding:16px}
 h1{font-size:1.5rem;margin:8px 0 2px;letter-spacing:-.01em}
 h2{font-size:1.05rem;margin:0 0 8px}
 p.sub{color:var(--mut);margin:0 0 16px;font-size:.9rem}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.panel{background:linear-gradient(145deg,#103C70,#0A2850);border:1px solid #2788C8;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px #00132b66}
 label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
 input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
 textarea{min-height:120px;resize:vertical}
@@ -313,7 +313,7 @@ $('go').onclick=async()=>{
       card(pick,'Kiválasztott meccsek:\n'+matches+'\n\n'+(chosen.why||'')+'\n\nA szorzókat a keresés találta, nyisd meg az irodád kínálatát, és ellenőrizd őket fogadás előtt.',0);
     }
     base='Meccsek:\n'+matches+(ctx?'\n\nExtra infó:\n'+ctx:'');
-    base+='\n\nMinimális valószínűségi küszöb: '+pmin+'%. A kiválasztott gólszám-fogadásod becsült valószínűsége meccsenként legalább ennyi legyen. Add meg minden meccsnél a választásod becsült valószínűségét %-ban. Ha egy meccsen nincs ilyen fogadás, mondd ki őszintén, ne válassz küszöb alattit. A végső értékelésnél ez kötelező szempont.';
+    base+='\n\nKÖTELEZŐ IDŐSZŰRŐ: csak Europe/Budapest idő szerint '+($('minKickoff').value||'14:30')+' UTÁN kezdődő mérkőzést elemezz. A korábban vagy pontosan ekkor kezdődő meccset utasítsd el.\n\nMinimális valószínűségi küszöb: '+pmin+'%. A kiválasztott gólszám-fogadásod becsült valószínűsége meccsenként legalább ennyi legyen. Add meg minden meccsnél a választásod becsült valószínűségét %-ban. Ha egy meccsen nincs ilyen fogadás, mondd ki őszintén, ne válassz küszöb alattit. A végső értékelésnél ez kötelező szempont.';
 
     for(let r=1;r<=rounds;r++){
       head(r===1?'1. kör: első vélemények':r+'. kör: reagálás egymásra');
