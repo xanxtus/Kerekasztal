@@ -97,6 +97,7 @@ jobs:
               )
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
           tree = ET.parse(manifest)
           app = tree.getroot().find("application")
           if app is None:
