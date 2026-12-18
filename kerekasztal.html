@@ -186,6 +186,53 @@ function card(k,text,err,cls){
   $('out').appendChild(d);return d;
 }
 function head(t){const h=document.createElement('div');h.className='round';h.textContent=t;$('out').appendChild(h)}
+function showTab(which){
+  const summary=which==='summary';
+  $('summary').classList.toggle('hide',!summary);
+  $('out').classList.toggle('hide',summary);
+  $('tabSummary').classList.toggle('ghost',!summary);
+  $('tabAnalysis').classList.toggle('ghost',summary);
+}
+$('tabAnalysis').onclick=()=>showTab('analysis');
+$('tabSummary').onclick=()=>showTab('summary');
+function renderSummary(data){
+  const root=$('summaryContent');root.innerHTML='';
+  if(!data||!Array.isArray(data.candidates)||!data.candidates.length){
+    const p=document.createElement('p');p.className='note';p.textContent='Nincs megfelelő, ellenőrizhető jelölt. Ilyenkor nem készül ajánlat.';root.appendChild(p);return;
+  }
+  const candidates=data.candidates.slice(0,4).filter(c=>c&&typeof c.match==='string'&&Number.isFinite(Number(c.probability))&&Number(c.probability)>=0&&Number(c.probability)<=100);
+  if(!candidates.length){root.textContent='Nem érkezett feldolgozható eredmény. Futtasd újra az elemzést.';return;}
+  const title=document.createElement('h3');title.textContent='A legjobb jelöltek';root.appendChild(title);
+  candidates.forEach((c,i)=>{
+    const el=document.createElement('div');el.className='msg';el.style.setProperty('--c','var(--gemini)');
+    const b=document.createElement('b');b.textContent=(i+1)+'. '+c.match;el.appendChild(b);
+    const p=document.createElement('div');p.className='t';
+    const odds=Number(c.odds)>1?Number(c.odds).toFixed(2):'nem ellenőrzött';
+    p.textContent='Over 2,5 becsült esély: '+Number(c.probability).toFixed(1)+'% · Tippmix odds: '+odds+' · Kezdés: '+(c.kickoff||'nincs adat')+' · Bizalom: '+(c.confidence||'nincs megadva')+'\n'+(c.reason||'')+'\nForrás: '+(c.source||'nincs megadva');
+    el.appendChild(p);root.appendChild(el);
+  });
+  const pairs=[];
+  for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
+    const a=candidates[i],b=candidates[j],oa=Number(a.odds),ob=Number(b.odds);
+    const pa=Number(a.probability)/100,pb=Number(b.probability)/100,total=oa*ob;
+    if(Number.isFinite(oa)&&Number.isFinite(ob)&&oa>1&&ob>1&&total>=2&&total<=3)
+      pairs.push({a,b,total,joint:pa*pb});
+  }
+  pairs.sort((x,y)=>y.joint-x.joint);
+  const h=document.createElement('h3');h.textContent='Kétmeccses ajánlatok';root.appendChild(h);
+  if(!pairs.length){
+    const p=document.createElement('p');p.className='note';p.textContent='A négy jelöltből nem állítható össze 2,00–3,00 közötti összoddsú kétmeccses ajánlat ellenőrzött Tippmix-oddsokkal. Nem készítünk kitalált ajánlatot.';root.appendChild(p);return;
+  }
+  pairs.slice(0,3).forEach((pair,i)=>{
+    const el=document.createElement('div');el.className='panel';
+    const h=document.createElement('h3');h.textContent='Ajánlat '+(i+1);el.appendChild(h);
+    const p=document.createElement('p');p.textContent=pair.a.match+' — Over 2,5 ('+Number(pair.a.odds).toFixed(2)+')\n'+pair.b.match+' — Over 2,5 ('+Number(pair.b.odds).toFixed(2)+')';el.appendChild(p);
+    const strong=document.createElement('strong');strong.textContent='Összodds: '+pair.total.toFixed(2)+' · Becsült együttes esély: '+(pair.joint*100).toFixed(1)+'%';el.appendChild(strong);
+    const note=document.createElement('p');note.className='note';note.textContent='A két valószínűség szorzata egyszerű közelítés, amely független eseményeket feltételez. Az oddsokat fogadás előtt ellenőrizd újra.';el.appendChild(note);
+    root.appendChild(el);
+  });
+}
+
 
 $('go').onclick=async()=>{
   let matches=$('matches').value.trim();
