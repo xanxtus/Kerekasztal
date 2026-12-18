@@ -36,6 +36,44 @@ button:disabled{opacity:.5}
 #lock{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
 #lock .box{background:var(--card);color:var(--ink);border-radius:12px;padding:22px;width:100%;max-width:340px}
 .hide{display:none!important}
+
+/* ---------- Új Kerekasztal főoldal ---------- */
+:root{--bg:#eaf5ff;--ink:#10284a;--mut:#496987;--card:#f7fbff;--line:#b8d8f1;--accent:#16a9ef}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#d9efff 0%,#b7ddfb 42%,#edf7ff 100%);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;padding:14px 16px 34px}
+.home-hero{position:relative;overflow:hidden;text-align:center;padding:24px 18px 22px;margin:0 0 16px;border:1px solid #ffffffa8;border-radius:26px;background:linear-gradient(145deg,#164b83 0%,#1d6eae 48%,#103a70 100%);color:#fff;box-shadow:0 16px 36px #28628b55,inset 0 1px 0 #ffffff80}
+.home-hero:before,.home-hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(28px);opacity:.28;pointer-events:none}
+.home-hero:before{background:#45d7ff;left:-100px;top:10px}.home-hero:after{background:#75aaff;right:-100px;top:40px}
+.hero-logo{position:relative;z-index:1;width:76px;height:64px;margin:0 auto 4px;filter:drop-shadow(0 4px 10px #63d8ff88)}
+.home-hero h1{position:relative;z-index:1;font-size:2rem;font-weight:850;font-style:italic;letter-spacing:-.04em;margin:0}
+.home-hero .sub{position:relative;z-index:1;color:#e5f5ff;font-size:1rem;margin:0 0 14px}
+.ai-orbit{position:relative;z-index:1;display:flex;align-items:end;justify-content:center;gap:12px;margin:8px auto 14px;max-width:430px}
+.ai-orbit .bot{width:29%;min-width:76px;height:104px;border-radius:42% 42% 30% 30%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;border:2px solid #b9e8ff;background:linear-gradient(145deg,#e7f7ff,#6faed9 55%,#164b7c);color:#087c8e;box-shadow:inset 0 0 16px #fff,0 8px 18px #001c3d66}
+.ai-orbit .bot:nth-child(2){height:126px;color:#ff9b42;border-color:#ffc37e;background:linear-gradient(145deg,#fff4df,#a8c9e6 55%,#1b4773)}
+.ai-orbit .bot:nth-child(3){color:#1688d2}
+.ai-tags{position:relative;z-index:1;display:flex;justify-content:center;gap:8px}
+.ai-tags span{padding:5px 16px;border-radius:12px;background:#ffffff20;border:1px solid #ffffffa8;font-weight:750;box-shadow:0 0 12px #63d8ff55}
+.ai-tags span:first-child{border-color:#52efbe;box-shadow:0 0 12px #52efbe88}.ai-tags span:nth-child(2){border-color:#ffb45c;box-shadow:0 0 12px #ffb45c88}.ai-tags span:nth-child(3){border-color:#5bd7ff;box-shadow:0 0 12px #5bd7ff88}
+.hero-tagline{position:relative;z-index:1;margin:14px 0 0;color:#f1f8ff;font-size:.95rem}
+.home-menu{display:grid;gap:10px;margin-bottom:16px}
+.home-link{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;text-align:left;border-radius:19px;border:1px solid #fff;background:linear-gradient(135deg,#ffffffed,#e4f3ffed);color:#10284a;box-shadow:0 7px 18px #477ca52b;min-height:76px}
+.home-link:active{transform:scale(.99)}
+.home-link .ico{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:50%;font-size:1.75rem;background:linear-gradient(145deg,#eaf7ff,#c4e3fb);color:#17629d}
+.home-link .copy{display:flex;flex-direction:column;gap:1px;flex:1}
+.home-link strong{font-size:1.05rem;line-height:1.25}.home-link small{font-size:.84rem;color:#496987}
+.home-link .arrow{font-size:1.7rem;color:#12375e}
+.panel{background:linear-gradient(145deg,#ffffffed,#e7f4ffed);border:1px solid #fff;border-radius:20px;color:#10284a;box-shadow:0 8px 24px #477ca52b}
+.panel .note,label{color:#496987}
+input,textarea,select{background:#f8fcff;color:#10284a;border:1px solid #b8d8f1;border-radius:12px}
+button{border-radius:13px;background:linear-gradient(135deg,#18b9ed,#147bd0);color:white;box-shadow:0 4px 12px #1688c544}
+button.ghost{background:#edf7ff;color:#17436d;border:1px solid #b8d8f1;box-shadow:none}
+.msg{background:#f7fbff;border:1px solid #c7e1f5;border-left:5px solid var(--c);border-radius:16px;color:#10284a;box-shadow:0 5px 14px #477ca51c}
+.msg b{color:var(--c)}.msg .t{color:#193858}
+#lock{background:linear-gradient(145deg,#164b83,#dcefff)}
+#lock .box{background:#f7fbff;color:#10284a;border:1px solid #fff;box-shadow:0 12px 32px #001d3d44}
+#app>.bar{display:none}
+@media(min-width:620px){.home-menu{grid-template-columns:1fr 1fr}.home-hero{padding:30px 24px}.ai-orbit .bot{height:120px}.ai-orbit .bot:nth-child(2){height:145px}}
+
 </style>
 </head>
 <body>
@@ -51,6 +89,22 @@ button:disabled{opacity:.5}
 </div>
 
 <main id="app" class="hide">
+
+  <section class="home-hero" aria-label="Kerekasztal főoldal">
+    <svg class="hero-logo" viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#8feaff" stroke-width="8" stroke-linecap="round"><path d="M25 42a37 37 0 0 1 70 0" stroke-dasharray="14 12"/><path d="M25 58a37 37 0 0 0 70 0" stroke-dasharray="14 12"/></g><g fill="#b9f1ff"><circle cx="60" cy="17" r="11"/><circle cx="23" cy="51" r="10"/><circle cx="97" cy="51" r="10"/><path d="M43 40q17-17 34 0v9H43zM6 69q17-20 34 0v7H6zM80 69q17-20 34 0v7H80z"/></g></svg>
+    <h1>Kerekasztal</h1>
+    <p class="sub">AI Sportelemző Tanácsadó</p>
+    <div class="ai-orbit" aria-hidden="true"><div class="bot">◎</div><div class="bot">✳</div><div class="bot">G</div></div>
+    <div class="ai-tags"><span>ChatGPT</span><span>Claude</span><span>Gemini</span></div>
+    <p class="hero-tagline">Három AI. Egy vita. A legjobb Tippmix tippek.</p>
+  </section>
+  <nav class="home-menu" aria-label="Főmenü">
+    <button class="home-link" id="homeOdds"><span class="ico">⚽</span><span class="copy"><strong>Tippmix kínálat</strong><small>Aktuális sportfogadási események</small></span><span class="arrow">›</span></button>
+    <button class="home-link" id="homeCouncil"><span class="ico">♟</span><span class="copy"><strong>AI Kerekasztal</strong><small>Elemzés, vita és közös ajánlás</small></span><span class="arrow">›</span></button>
+    <button class="home-link" id="homeResults"><span class="ico">▥</span><span class="copy"><strong>Eredmények</strong><small>Korábbi elemzések és találatok</small></span><span class="arrow">›</span></button>
+    <button class="home-link" id="homeSettings"><span class="ico">⚙</span><span class="copy"><strong>Beállítások</strong><small>API-kulcsok és elemzési beállítások</small></span><span class="arrow">›</span></button>
+  </nav>
+
   <div class="bar">
     <div><h1>Meccs-kerekasztal</h1><p class="sub">Claude, Gemini és ChatGPT minden mérkőzést pontosan három vitakörben vitat meg, majd kétmeccses ajánlatokat állít össze.</p></div>
     <button class="ghost" id="setBtn">Beállítások</button>
@@ -132,6 +186,10 @@ $('lockBtn').onclick=async()=>{
 };
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('lock').dataset.mode==='enter')$('lockBtn').click()});
 function openApp(){$('lock').classList.add('hide');$('app').classList.remove('hide');loadSettings()}
+$('homeOdds').onclick=()=>{$('analysisForm').scrollIntoView({behavior:'smooth',block:'start'});$('matches').focus()};
+$('homeCouncil').onclick=()=>{$('analysisForm').scrollIntoView({behavior:'smooth',block:'start'});$('go').focus()};
+$('homeResults').onclick=()=>{showTab('summary');$('summary').scrollIntoView({behavior:'smooth',block:'start'})};
+$('homeSettings').onclick=()=>{$('settings').classList.remove('hide');$('settings').scrollIntoView({behavior:'smooth',block:'start'})};
 showLock(LS('pinHash')?'enter':'create');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&LS('pinHash'))showLock('enter')});
 
