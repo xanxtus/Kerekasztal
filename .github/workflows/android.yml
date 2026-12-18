@@ -129,7 +129,19 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ~/.gradle/manual-distributions/gradle-8.2.1/bin/gradle --no-daemon --max-workers=2 --stacktrace assembleDebug
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt $attempt/4"
+            if ~/.gradle/manual-distributions/gradle-8.2.1/bin/gradle --no-daemon --max-workers=2 --stacktrace --refresh-dependencies assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed; waiting ${delay}s before retrying dependency resolution."
+              sleep "$delay"
+            fi
+          done
+          echo "Gradle build failed after 4 attempts."
+          exit 1
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk kerekasztal.apk
       - name: Upload APK
