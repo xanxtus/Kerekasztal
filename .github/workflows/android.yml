@@ -57,6 +57,7 @@ jobs:
               folder.mkdir(parents=True, exist_ok=True)
               cairosvg.svg2png(bytestring=svg.encode(), output_width=size, output_height=size,
                                write_to=str(folder / "ic_launcher.png"))
+              (folder / "ic_launcher.png").replace(folder / "ic_launcher_round.png")
           # Android adaptive foreground: keep the complete mark inside the safe central area.
           raw = cairosvg.svg2png(bytestring=svg.encode(), output_width=320, output_height=320)
           icon = Image.open(io.BytesIO(raw)).convert("RGBA")
