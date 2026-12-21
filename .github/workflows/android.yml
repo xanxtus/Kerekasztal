@@ -75,6 +75,22 @@ jobs:
           PY
       - name: Sync Android
         run: npx cap sync android
+      - name: Add Maven Central mirror fallback
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for name in ("android/build.gradle", "android/settings.gradle"):
+              p = Path(name)
+              if not p.exists():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              marker = "repositories {"
+              mirror = "repositories {\n        maven { url 'https://maven.aliyun.com/repository/central' }"
+              if "maven.aliyun.com/repository/central" not in text:
+                  text = text.replace(marker, mirror)
+                  p.write_text(text, encoding="utf-8")
+          print("Maven Central mirror added as a fallback repository.")
+          PY
       - name: Generate and wire Kerekasztal launcher icons
         run: |
           python -m pip install --quiet cairosvg pillow
@@ -152,8 +168,13 @@ jobs:
           ET.parse(res/"mipmap-anydpi-v26/ic_launcher.xml")
           ET.parse(res/"mipmap-anydpi-v26/ic_launcher_round.xml")
           ET.parse(res/"values/ic_launcher_background.xml")
-          assert (res/"drawable-nodpi/ic_launcher_foreground.png").stat().st_size > 0
-          print("Manifest and adaptive icon resources verified.")
+          for density in ("mdpi","hdpi","xhdpi","xxhdpi","xxxhdpi"):
+              for name in ("ic_launcher.png","ic_launcher_round.png"):
+                  p = res/f"mipmap-{density}"/name
+                  assert p.exists() and p.stat().st_size > 100, str(p)
+          foreground = res/"drawable-nodpi/ic_launcher_foreground.png"
+          assert foreground.exists() and foreground.stat().st_size > 100, str(foreground)
+          print("Manifest, legacy launcher PNGs, and adaptive icon resources verified.")
           PY
       - name: Build APK
         run: |
