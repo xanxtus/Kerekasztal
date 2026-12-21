@@ -44,6 +44,33 @@ jobs:
           if [ ! -d android ]; then
             npx cap add android
           fi
+      - name: Configure Firebase Android app
+        run: |
+          test -s firebase/google-services.json
+          mkdir -p android/app
+          cp firebase/google-services.json android/app/google-services.json
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("android/build.gradle")
+          app = Path("android/app/build.gradle")
+          if not root.exists() or not app.exists():
+              raise SystemExit("Generated Android Gradle files are missing")
+          text = root.read_text(encoding="utf-8")
+          marker = "classpath 'com.google.gms:google-services:4.4.2'"
+          if marker not in text:
+              start = text.find("buildscript")
+              deps = text.find("dependencies {", start)
+              if start < 0 or deps < 0:
+                  raise SystemExit("Could not find root buildscript dependencies block")
+              pos = deps + len("dependencies {")
+              text = text[:pos] + "\\n        " + marker + text[pos:]
+              root.write_text(text, encoding="utf-8")
+          app_text = app.read_text(encoding="utf-8")
+          plugin = "apply plugin: 'com.google.gms.google-services'"
+          if plugin not in app_text:
+              app.write_text(app_text.rstrip() + "\\n\\n" + plugin + "\\n", encoding="utf-8")
+          print("Firebase configuration and Google Services Gradle plugin configured.")
+          PY
       - name: Sync Android
         run: npx cap sync android
       - name: Generate and wire Kerekasztal launcher icons
