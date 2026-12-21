@@ -63,12 +63,12 @@ jobs:
               if start < 0 or deps < 0:
                   raise SystemExit("Could not find root buildscript dependencies block")
               pos = deps + len("dependencies {")
-              text = text[:pos] + "\\n        " + marker + text[pos:]
+              text = text[:pos] + "\n        " + marker + text[pos:]
               root.write_text(text, encoding="utf-8")
           app_text = app.read_text(encoding="utf-8")
           plugin = "apply plugin: 'com.google.gms.google-services'"
           if plugin not in app_text:
-              app.write_text(app_text.rstrip() + "\\n\\n" + plugin + "\\n", encoding="utf-8")
+              app.write_text(app_text.rstrip() + "\n\n" + plugin + "\n", encoding="utf-8")
           print("Firebase configuration and Google Services Gradle plugin configured.")
           PY
       - name: Sync Android
