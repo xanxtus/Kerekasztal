@@ -1,64 +1,127 @@
 <!DOCTYPE html>
-<html lang="hu">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#123f70">
-<title>Kerekasztal</title>
-<style>
-:root{color-scheme:light;--ink:#10284a;--muted:#58718d;--blue:#147fc2;--line:#c8dff1;--panel:#fff;--bg:#eaf4fc;--green:#168653;--red:#b83232}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#d9efff,#f4f9ff 60%,#e5f1fb);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:760px;margin:auto;padding:16px 16px 36px}.hero{background:linear-gradient(135deg,#164b83,#147fc2 55%,#10365f);color:#fff;border-radius:24px;padding:24px;text-align:center;box-shadow:0 12px 30px #174d7b30;margin-bottom:16px}.hero h1{margin:0;font-size:30px}.hero p{margin:4px 0 0;color:#e4f4ff}.panel{background:var(--panel);border:1px solid #fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 7px 22px #315d8020}.muted,.note{color:var(--muted);font-size:13px}.status{display:inline-block;border-radius:20px;padding:3px 10px;background:#e6f4ed;color:var(--green);font-size:12px;font-weight:700}.status.bad{background:#ffeded;color:var(--red)}label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#f8fbff;color:var(--ink);font:inherit}textarea{min-height:110px;resize:vertical}button{border:0;border-radius:12px;background:linear-gradient(135deg,#19a9e3,#176db4);color:white;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#edf5fc;color:#164b78;border:1px solid var(--line)}button:disabled{opacity:.55}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 130px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.tabs button{padding:10px 5px;font-size:13px}.tabs button.active{background:#123f70}.hidden{display:none!important}.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:#f8fbff}.item h3{margin:0 0 6px;font-size:15px}.item pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 system-ui;margin:0}.field{margin:8px 0}.field b{display:block;font-size:12px;color:var(--muted)}.danger{color:var(--red)}@media(max-width:430px){.tabs{grid-template-columns:repeat(2,1fr)}main{padding:12px}}
-</style>
-</head>
-<body>
-<main>
-<section class="hero"><h1>Kerekasztal</h1><p>Három AI · közös elemzés · egy szerver</p></section>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#123f70"><title>Kerekasztal</title><style>
+:root{--bg:#071B3A;--ink:#EAF4FF;--mut:#A9C3E4;--card:#0D2B55;--line:#23609A;--claude:#FF9B42;--gemini:#42A5F5;--gpt:#31D6B0;--bad:#FF7777;--accent:#16B9FF}
+@media (prefers-color-scheme:light){:root{color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#124C8B 0%,#082B59 42%,#04152F 100%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 2px;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:0 0 8px}
+p.sub{color:var(--mut);margin:0 0 16px;font-size:.9rem}
+.panel{background:linear-gradient(145deg,#103C70,#0A2850);border:1px solid #2788C8;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px #00132b66}
+label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:120px;resize:vertical}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gemini);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.bar button{padding:8px 12px;flex:none}
+.round{margin:18px 0 6px;font-weight:700;color:var(--mut);font-size:.9rem}
+.msg{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.msg b{color:var(--c)}
+.msg .t{white-space:pre-wrap;margin-top:6px}
+.msg.err .t{color:var(--bad)}
+.final{border-left-width:10px}
+.note{font-size:.8rem;color:var(--mut)}
+#lock{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+#lock .box{background:var(--card);color:var(--ink);border-radius:12px;padding:22px;width:100%;max-width:340px}
+.hide{display:none!important}
 
-<section id="loginPanel" class="panel">
-<h2>Belépés</h2><p class="muted">A három AI-modellt a Kerekasztal szervere kezeli. API-kulcsokat nem kell megadnod a telefonon.</p>
+/* ---------- Új Kerekasztal főoldal ---------- */
+:root{--bg:#eaf5ff;--ink:#10284a;--mut:#496987;--card:#f7fbff;--line:#b8d8f1;--accent:#16a9ef}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#d9efff 0%,#b7ddfb 42%,#edf7ff 100%);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;padding:14px 16px 34px}
+.home-hero{position:relative;overflow:hidden;text-align:center;padding:24px 18px 22px;margin:0 0 16px;border:1px solid #ffffffa8;border-radius:26px;background:linear-gradient(145deg,#164b83 0%,#1d6eae 48%,#103a70 100%);color:#fff;box-shadow:0 16px 36px #28628b55,inset 0 1px 0 #ffffff80}
+.home-hero:before,.home-hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(28px);opacity:.28;pointer-events:none}
+.home-hero:before{background:#45d7ff;left:-100px;top:10px}.home-hero:after{background:#75aaff;right:-100px;top:40px}
+.hero-logo{position:relative;z-index:1;width:76px;height:64px;margin:0 auto 4px;filter:drop-shadow(0 4px 10px #63d8ff88)}
+.home-hero h1{position:relative;z-index:1;font-size:2rem;font-weight:850;font-style:italic;letter-spacing:-.04em;margin:0}
+.home-hero .sub{position:relative;z-index:1;color:#e5f5ff;font-size:1rem;margin:0 0 14px}
+.ai-orbit{position:relative;z-index:1;display:flex;align-items:end;justify-content:center;gap:12px;margin:8px auto 14px;max-width:430px}
+.ai-orbit .bot{width:29%;min-width:76px;height:104px;border-radius:42% 42% 30% 30%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;border:2px solid #b9e8ff;background:linear-gradient(145deg,#e7f7ff,#6faed9 55%,#164b7c);color:#087c8e;box-shadow:inset 0 0 16px #fff,0 8px 18px #001c3d66}
+.ai-orbit .bot:nth-child(2){height:126px;color:#ff9b42;border-color:#ffc37e;background:linear-gradient(145deg,#fff4df,#a8c9e6 55%,#1b4773)}
+.ai-orbit .bot:nth-child(3){color:#1688d2}
+.ai-tags{position:relative;z-index:1;display:flex;justify-content:center;gap:8px}
+.ai-tags span{padding:5px 16px;border-radius:12px;background:#ffffff20;border:1px solid #ffffffa8;font-weight:750;box-shadow:0 0 12px #63d8ff55}
+.ai-tags span:first-child{border-color:#52efbe;box-shadow:0 0 12px #52efbe88}.ai-tags span:nth-child(2){border-color:#ffb45c;box-shadow:0 0 12px #ffb45c88}.ai-tags span:nth-child(3){border-color:#5bd7ff;box-shadow:0 0 12px #5bd7ff88}
+.hero-tagline{position:relative;z-index:1;margin:14px 0 0;color:#f1f8ff;font-size:.95rem}
+.home-menu{display:grid;gap:10px;margin-bottom:16px}
+.home-link{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;text-align:left;border-radius:19px;border:1px solid #fff;background:linear-gradient(135deg,#ffffffed,#e4f3ffed);color:#10284a;box-shadow:0 7px 18px #477ca52b;min-height:76px}
+.home-link:active{transform:scale(.99)}
+.home-link .ico{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:50%;font-size:1.75rem;background:linear-gradient(145deg,#eaf7ff,#c4e3fb);color:#17629d}
+.home-link .copy{display:flex;flex-direction:column;gap:1px;flex:1}
+.home-link strong{font-size:1.05rem;line-height:1.25}.home-link small{font-size:.84rem;color:#496987}
+.home-link .arrow{font-size:1.7rem;color:#12375e}
+.panel{background:linear-gradient(145deg,#ffffffed,#e7f4ffed);border:1px solid #fff;border-radius:20px;color:#10284a;box-shadow:0 8px 24px #477ca52b}
+.panel .note,label{color:#496987}
+input,textarea,select{background:#f8fcff;color:#10284a;border:1px solid #b8d8f1;border-radius:12px}
+button{border-radius:13px;background:linear-gradient(135deg,#18b9ed,#147bd0);color:white;box-shadow:0 4px 12px #1688c544}
+button.ghost{background:#edf7ff;color:#17436d;border:1px solid #b8d8f1;box-shadow:none}
+.msg{background:#f7fbff;border:1px solid #c7e1f5;border-left:5px solid var(--c);border-radius:16px;color:#10284a;box-shadow:0 5px 14px #477ca51c}
+.msg b{color:var(--c)}.msg .t{color:#193858}
+#lock{background:linear-gradient(145deg,#164b83,#dcefff)}
+#lock .box{background:#f7fbff;color:#10284a;border:1px solid #fff;box-shadow:0 12px 32px #001d3d44}
+#app>.bar{display:none}
+@media(min-width:620px){.home-menu{grid-template-columns:1fr 1fr}.home-hero{padding:30px 24px}.ai-orbit .bot{height:120px}.ai-orbit .bot:nth-child(2){height:145px}}
+
+
+.server-login{max-width:520px;margin:0 auto}.server-login input{margin-bottom:8px}.server-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.server-tabs button{padding:10px 5px;font-size:.88rem}.server-tabs button.active{background:#123f70}.server-view{display:none}.server-view.active{display:block}.server-item{background:#f7fbff;border:1px solid #c7e1f5;border-radius:14px;padding:12px;margin:9px 0;overflow-wrap:anywhere}.server-item pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 system-ui;margin:6px 0 0}.server-status{font-size:.82rem;color:#496987}.server-status.bad{color:#b83232}.server-hero-tag{font-size:.9rem}.server-question{min-height:120px}
+</style></head><body>
+<div id="lock"><div class="box"><h2 id="lockTitle">PIN-kód</h2><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><input id="pin2" class="hide" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN újra" style="margin-top:8px"><p id="lockErr" class="note" style="color:var(--bad)"></p><button id="lockBtn" style="width:100%">Belépés</button></div></div>
+<main id="app" class="hide">
+<section class="home-hero" aria-label="Kerekasztal főoldal">
+<svg class="hero-logo" viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#8feaff" stroke-width="8" stroke-linecap="round"><path d="M25 42a37 37 0 0 1 70 0" stroke-dasharray="14 12"/><path d="M25 58a37 37 0 0 0 70 0" stroke-dasharray="14 12"/></g><g fill="#b9f1ff"><circle cx="60" cy="17" r="11"/><circle cx="23" cy="51" r="10"/><circle cx="97" cy="51" r="10"/><path d="M43 40q17-17 34 0v9H43zM6 69q17-20 34 0v7H6zM80 69q17-20 34 0v7H80z"/></g></svg>
+<h1>Kerekasztal</h1><p class="sub">AI Sportelemző Tanácsadó</p>
+<div class="ai-orbit" aria-hidden="true"><div class="bot">◎</div><div class="bot">✳</div><div class="bot">G</div></div>
+<div class="ai-tags"><span>ChatGPT</span><span>Claude</span><span>Gemini</span></div>
+<p class="hero-tagline server-hero-tag">Három AI. Három vitakör. Közös elemzés.</p>
+</section>
+<nav class="home-menu" aria-label="Főmenü">
+<button class="home-link" id="homeDaily"><span class="ico">⚽</span><span class="copy"><strong>Napi elemzés</strong><small>Szerverről érkező mérkőzések és ajánlások</small></span><span class="arrow">›</span></button>
+<button class="home-link" id="homeCouncil"><span class="ico">♟</span><span class="copy"><strong>AI Kerekasztal</strong><small>Kézi kérdés és háromfordulós vita</small></span><span class="arrow">›</span></button>
+<button class="home-link" id="homeNotices"><span class="ico">♧</span><span class="copy"><strong>Értesítések</strong><small>Napi elemzés és rendszerüzenetek</small></span><span class="arrow">›</span></button>
+<button class="home-link" id="homeSettings"><span class="ico">⚙</span><span class="copy"><strong>Beállítások</strong><small>Szerverkapcsolat és fiók</small></span><span class="arrow">›</span></button>
+</nav>
+<section id="loginPanel" class="panel server-login">
+<h2>Belépés a Kerekasztalba</h2><p class="note">A három AI-modellt, mérkőzésadatokat és oddsokat a szerver kezeli. API-kulcsokat nem kell megadnod a telefonon.</p>
 <label for="serverUrl">Szerver címe (HTTPS)</label><input id="serverUrl" type="url" placeholder="https://api.sajat-domain.hu">
 <label for="email">E-mail cím</label><input id="email" type="email" autocomplete="username">
 <label for="password">Jelszó</label><input id="password" type="password" autocomplete="current-password">
-<button id="loginBtn" style="width:100%;margin-top:14px">Belépés a Kerekasztalba</button>
-<p id="loginMessage" class="note" aria-live="polite"></p>
+<button id="loginBtn" style="width:100%;margin-top:12px">Belépés</button><p id="loginMessage" class="note" aria-live="polite"></p>
 </section>
-
-<section id="appPanel" class="hidden">
-<div class="panel row" style="align-items:center"><div><b id="userLabel">Bejelentkezve</b><div class="muted" id="connectionLabel">Szerverkapcsolat</div></div><button id="refreshBtn" class="secondary">Frissítés</button></div>
-<nav class="tabs"><button class="active" data-tab="daily">Napi elemzés</button><button data-tab="council">AI Kerekasztal</button><button data-tab="notices">Értesítések</button><button data-tab="settings">Beállítások</button></nav>
-
-<section id="dailyView" class="panel"><div class="row" style="align-items:center"><h2 style="flex:1">Napi összesítő</h2><span id="dailyStatus" class="status">Betöltés</span></div><div id="dailyContent"><p class="muted">A szerver napi elemzésének lekérése…</p></div></section>
-
-<section id="councilView" class="panel hidden"><h2>AI Kerekasztal – kézi kérdés</h2><p class="muted">A kérdést a szerver dolgozza fel a beállított három AI-modellel. A telefon nem hívja közvetlenül a modell-szolgáltatókat.</p><label for="question">Kérdés vagy mérkőzés</label><textarea id="question" placeholder="Például: Elemezzétek a mai releváns mérkőzéseket, különös tekintettel az Over 2.5 piacra."></textarea><button id="councilBtn" style="width:100%">Tanácskozás indítása</button><div id="councilResult"></div></section>
-
-<section id="noticesView" class="panel hidden"><h2>Értesítések</h2><p class="muted">Itt jelennek majd meg a szerverről érkező Firebase push értesítések. Az FCM-regisztráció a következő integrációs lépés.</p><div id="pushStatus" class="item">Push kapcsolat még nincs aktiválva.</div></section>
-
-<section id="settingsView" class="panel hidden"><h2>Beállítások</h2><p class="muted">Az API-kulcsok, modellek, mérkőzésadatok, oddsok és a napi 14:00-s időzítés a szerveren vannak kezelve.</p><div class="item"><b>Szerver:</b><div id="settingsServer" class="muted"></div></div><div class="item"><b>Felhasználó:</b><div id="settingsUser" class="muted"></div></div><button id="logoutBtn" class="secondary">Kijelentkezés</button></section>
-</section>
-</main>
+<section id="appPanel" class="hide">
+<div class="panel bar"><div><b id="userLabel">Bejelentkezve</b><div id="connectionLabel" class="note">Szerverkapcsolat ellenőrzése</div></div><button id="refreshBtn" class="ghost">Frissítés</button></div>
+<nav class="server-tabs"><button class="active" data-tab="daily">Napi elemzés</button><button data-tab="council">AI-vita</button><button data-tab="notices">Értesítések</button><button data-tab="settings">Beállítások</button></nav>
+<section id="dailyView" class="panel server-view active"><div class="bar"><h2>Napi összesítő</h2><span id="dailyStatus" class="note">Betöltés</span></div><div id="dailyContent" class="note">A napi elemzés lekérése…</div></section>
+<section id="councilView" class="panel server-view"><h2>AI Kerekasztal – kézi vita</h2><p class="note">A kérdésedet a szerver továbbítja mindhárom modellnek. A tanácskozás három fordulóban zajlik: önálló elemzés, kritika, végső álláspont.</p><label for="question">Kérdés vagy mérkőzés</label><textarea id="question" class="server-question" placeholder="Például: Elemezzétek a mai releváns mérkőzéseket, különös tekintettel a 2,5 gól feletti piacra."></textarea><button id="councilBtn" style="width:100%">Háromfordulós vita indítása</button><div id="councilResult"></div></section>
+<section id="noticesView" class="panel server-view"><h2>Értesítési központ</h2><p class="note">A szerveres értesítési felület. A valódi, alkalmazás bezárása mellett is érkező push értesítésekhez Firebase Cloud Messaging-regisztráció szükséges; ez még nincs bekötve.</p><div id="pushStatus" class="server-item">Firebase push kapcsolat még nincs aktiválva.</div></section>
+<section id="settingsView" class="panel server-view"><h2>Beállítások</h2><p class="note">Az API-kulcsok, modellek, API-Football adatok, külső fogadóirodák oddsai és a napi elemzés időzítése a szerveren vannak kezelve.</p><div class="server-item"><b>Szerver címe</b><div id="settingsServer" class="note"></div></div><div class="server-item"><b>Felhasználó</b><div id="settingsUser" class="note"></div></div><div class="row"><button id="changePin" class="ghost">PIN módosítása</button><button id="logoutBtn" class="ghost">Kijelentkezés</button></div></section>
+</section></main>
 <script>
 const $=id=>document.getElementById(id);
-const STORE={url:'kerekasztal_server_url',token:'kerekasztal_access_token',email:'kerekasztal_email'};
-let currentUser='';
-function base(){return ($('serverUrl').value.trim()||localStorage.getItem(STORE.url)||'').replace(/\/+$/,'')}
-function authHeaders(){return {'Authorization':'Bearer '+(localStorage.getItem(STORE.token)||''),'Content-Type':'application/json'}}
-function safeText(value){if(value===null||value===undefined)return '';if(typeof value==='string')return value;if(typeof value==='number'||typeof value==='boolean')return String(value);return JSON.stringify(value,null,2)}
-function showMessage(id,msg,bad=false){$(id).textContent=msg;$(id).classList.toggle('danger',bad)}
-async function api(path,options={}){const url=base();if(!url)throw new Error('Előbb add meg a szerver HTTPS-címét.');const response=await fetch(url+path,{...options,headers:{...(options.headers||{}),...(options.auth?authHeaders():{'Content-Type':'application/json'})}});let data={};try{data=await response.json()}catch{}if(!response.ok){if(response.status===401){localStorage.removeItem(STORE.token)}throw new Error(data.detail||data.message||('HTTP '+response.status))}return data}
-async function login(){const url=base();if(!url){showMessage('loginMessage','Add meg a szerver nyilvános HTTPS-címét.',true);return}if(!/^https:\/\//i.test(url)){showMessage('loginMessage','A mobilalkalmazáshoz HTTPS szervercím szükséges.',true);return}const btn=$('loginBtn');btn.disabled=true;showMessage('loginMessage','Kapcsolódás a szerverhez…');try{localStorage.setItem(STORE.url,url);const data=await api('/auth/login',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});const token=data.access_token||data.token;if(!token)throw new Error('A szerver válaszából hiányzik az access_token.');localStorage.setItem(STORE.token,token);localStorage.setItem(STORE.email,$('email').value.trim());await openApp()}catch(e){showMessage('loginMessage','Belépési hiba: '+e.message,true)}finally{btn.disabled=false}}
-async function openApp(){ $('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('userLabel').textContent=localStorage.getItem(STORE.email)||'Bejelentkezve';$('settingsServer').textContent=base();$('settingsUser').textContent=localStorage.getItem(STORE.email)||'';await refreshDaily()}
-async function refreshDaily(){ $('dailyStatus').textContent='Lekérés…';$('dailyContent').textContent='A szerver napi elemzésének lekérése…';try{const data=await api('/daily/latest',{method:'GET',auth:true});$('dailyStatus').textContent=data.status||data.result?.status||'Elérhető';$('dailyStatus').className='status';renderDaily(data);$('connectionLabel').textContent='Kapcsolódva a Kerekasztal szerverhez'}catch(e){$('dailyStatus').textContent='Nem elérhető';$('dailyStatus').className='status bad';$('dailyContent').textContent='Nem sikerült lekérni a napi elemzést: '+e.message;$('connectionLabel').textContent='Szerverkapcsolati hiba'}}
-function addItem(root,title,value){const el=document.createElement('div');el.className='item';const h=document.createElement('h3');h.textContent=title;const pre=document.createElement('pre');pre.textContent=safeText(value);el.append(h,pre);root.append(el)}
-function renderDaily(data){const root=$('dailyContent');root.innerHTML='';const result=data.result||data;const date=result.analysis_date||data.analysis_date||'Dátum nincs megadva';const status=result.status||data.status||'ismeretlen';addItem(root,'Dátum és állapot',date+' · '+status);const fd=result.football_data||{};addItem(root,'Mérkőzések',fd.total_matches??fd.matches?.length??'Nincs adat');const rec=result.recommendations||{};addItem(root,'Szelvényjavaslatok',rec.slips_count??rec.slips?.length??0);if(Array.isArray(rec.slips)&&rec.slips.length){rec.slips.forEach((s,i)=>addItem(root,'Szelvény '+(i+1),s))}else addItem(root,'Ajánlások',rec.reason||'Nincs megfelelő, jóváhagyott kétmeccses szelvény.');if(result.council?.errors)addItem(root,'AI-hibák',result.council.errors);if(result.structured_decisions?.errors)addItem(root,'Strukturált döntések hibái',result.structured_decisions.errors)}
-async function runCouncil(){const question=$('question').value.trim();if(!question){showMessage('councilResult','Írd be a kérdést.',true);return}const btn=$('councilBtn');btn.disabled=true;$('councilResult').textContent='A három AI-modell tanácskozása folyamatban…';try{const data=await api('/ai/council',{method:'POST',auth:true,body:JSON.stringify({question})});$('councilResult').textContent='';addItem($('councilResult'),'Tanácskozás eredménye',data)}catch(e){$('councilResult').textContent='Hiba: '+e.message}finally{btn.disabled=false}}
-function showTab(name){for(const key of ['daily','council','notices','settings'])$(key+'View').classList.toggle('hidden',key!==name);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-$('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;$('councilBtn').onclick=runCouncil;
-$('logoutBtn').onclick=()=>{localStorage.removeItem(STORE.token);$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');showMessage('loginMessage','Kijelentkeztél.')};
-$('serverUrl').value=localStorage.getItem(STORE.url)||'';
-$('email').value=localStorage.getItem(STORE.email)||'';
-(async()=>{const token=localStorage.getItem(STORE.token);if(token){try{const me=await api('/auth/me',{method:'GET',auth:true});currentUser=me.email||localStorage.getItem(STORE.email)||'';await openApp()}catch(e){$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden')}}})();
-</script>
-</body>
-</html>
+const STORE={url:'kerekasztal_server_url',token:'kerekasztal_access_token',email:'kerekasztal_email',pin:'kerekasztal_pin_hash'};
+const read=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const write=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let pinMode='enter';
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kr:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function showLock(mode){pinMode=mode;$('lock').classList.remove('hide');$('app').classList.add('hide');$('pin').value='';$('pin2').value='';$('pin2').classList.toggle('hide',mode==='enter');$('lockTitle').textContent=mode==='enter'?'PIN-kód':'Adj meg egy új PIN-kódot';$('lockBtn').textContent=mode==='enter'?'Belépés':'PIN mentése';$('lockErr').textContent=''}
+$('lockBtn').onclick=async()=>{const p=$('pin').value;if(pinMode==='enter'){if(await hash(p)===read(STORE.pin))openApp();else $('lockErr').textContent='Hibás PIN.';return}if(p.length<4){$('lockErr').textContent='Legalább 4 számjegy szükséges.';return}if(p!==$('pin2').value){$('lockErr').textContent='A két PIN nem egyezik.';return}write(STORE.pin,await hash(p));openApp()};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lockBtn').click()});
+async function api(path,options={}){const base=($('serverUrl').value.trim()||read(STORE.url)).replace(/\/+$/,'');if(!base)throw new Error('Add meg a szerver HTTPS-címét.');if(!/^https:\/\//i.test(base))throw new Error('Az alkalmazás HTTPS-kapcsolatot igényel.');const headers={'Content-Type':'application/json',...(options.auth?{Authorization:'Bearer '+read(STORE.token)}:{})};const response=await fetch(base+path,{...options,headers});let data={};try{data=await response.json()}catch(e){}if(!response.ok){if(response.status===401)write(STORE.token,null);throw new Error(data.detail||data.message||('HTTP '+response.status))}return data}
+function message(id,text,bad=false){$(id).textContent=text;$(id).style.color=bad?'#b83232':''}
+function item(root,title,value){const el=document.createElement('div');el.className='server-item';const h=document.createElement('b');h.textContent=title;const pre=document.createElement('pre');pre.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);el.append(h,pre);root.append(el)}
+function openTab(name){document.querySelectorAll('.server-view').forEach(v=>v.classList.toggle('active',v.id===name+'View'));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
+async function login(){const btn=$('loginBtn');btn.disabled=true;message('loginMessage','Kapcsolódás…');try{const base=$('serverUrl').value.trim().replace(/\/+$/,'');if(!/^https:\/\//i.test(base))throw new Error('Érvényes nyilvános HTTPS-cím szükséges.');write(STORE.url,base);const d=await api('/auth/login',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});const token=d.access_token||d.token;if(!token)throw new Error('A szerver nem adott access_token értéket.');write(STORE.token,token);write(STORE.email,$('email').value.trim());await openApp()}catch(e){message('loginMessage','Belépési hiba: '+e.message,true)}finally{btn.disabled=false}}
+async function openApp(){ $('lock').classList.add('hide');$('app').classList.remove('hide');$('loginPanel').classList.add('hide');$('appPanel').classList.remove('hide');$('userLabel').textContent=read(STORE.email)||'Bejelentkezve';$('settingsServer').textContent=read(STORE.url);$('settingsUser').textContent=read(STORE.email);await refreshDaily()}
+async function refreshDaily(){message('dailyStatus','Lekérés…');$('dailyContent').textContent='A napi elemzés lekérése…';try{const d=await api('/daily/latest',{method:'GET',auth:true});const r=d.result||d;message('dailyStatus',r.status||d.status||'Elérhető');$('dailyContent').innerHTML='';item($('dailyContent'),'Dátum',r.analysis_date||d.analysis_date||'Nincs adat');item($('dailyContent'),'Mérkőzések',r.football_data?.total_matches??r.football_data?.matches?.length??'Nincs adat');const rec=r.recommendations||{};item($('dailyContent'),'Ajánlások állapota',rec.status||'Nincs adat');if(Array.isArray(rec.slips)&&rec.slips.length)rec.slips.forEach((s,i)=>item($('dailyContent'),'Szelvény '+(i+1),s));else item($('dailyContent'),'Szelvények',rec.reason||'Nincs jóváhagyott kétmeccses szelvény.');if(r.council?.errors?.length)item($('dailyContent'),'AI-hibák',r.council.errors);if(r.structured_decisions?.errors?.length)item($('dailyContent'),'Döntési hibák',r.structured_decisions.errors);$('connectionLabel').textContent='Kapcsolódva a Kerekasztal szerverhez'}catch(e){message('dailyStatus','Kapcsolati hiba',true);$('dailyContent').textContent=e.message;$('connectionLabel').textContent='Szerverkapcsolat nem elérhető'}}
+async function runCouncil(){const q=$('question').value.trim();if(!q){$('councilResult').textContent='Írd be a kérdést.';return}const b=$('councilBtn');b.disabled=true;$('councilResult').textContent='A három AI-modell háromfordulós vitája folyamatban…';try{const d=await api('/ai/council',{method:'POST',auth:true,body:JSON.stringify({question:q})});$('councilResult').innerHTML='';item($('councilResult'),'A tanácskozás teljes eredménye',d)}catch(e){$('councilResult').textContent='Hiba: '+e.message}finally{b.disabled=false}}
+$('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;$('councilBtn').onclick=runCouncil;$('logoutBtn').onclick=()=>{write(STORE.token,null);$('appPanel').classList.add('hide');$('loginPanel').classList.remove('hide')};$('changePin').onclick=()=>showLock('create');
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+$('homeDaily').onclick=()=>{openTab('daily');$('dailyView').scrollIntoView({behavior:'smooth'})};$('homeCouncil').onclick=()=>{openTab('council');$('councilView').scrollIntoView({behavior:'smooth'})};$('homeNotices').onclick=()=>{openTab('notices');$('noticesView').scrollIntoView({behavior:'smooth'})};$('homeSettings').onclick=()=>{openTab('settings');$('settingsView').scrollIntoView({behavior:'smooth'})};
+$('serverUrl').value=read(STORE.url);$('email').value=read(STORE.email);
+(async()=>{if(!read(STORE.pin))write(STORE.pin,await hash('1987'));showLock('enter')})();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&read(STORE.pin))showLock('enter')});
+</script></body></html>
