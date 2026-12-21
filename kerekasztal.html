@@ -159,10 +159,10 @@ $('enablePushBtn').onclick = async () => {
     await updatePushControls();
   }
 };
-$('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;$('councilBtn').onclick=runCouncil;$('logoutBtn').onclick=()=>{write(STORE.token,null);$('appPanel').classList.add('hide');$('loginPanel').classList.remove('hide')};$('changePin').onclick=()=>showLock('create');
+$('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;$('councilBtn').onclick=runCouncil;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
 $('homeDaily').onclick=()=>{openTab('daily');$('dailyView').scrollIntoView({behavior:'smooth'})};$('homeCouncil').onclick=()=>{openTab('council');$('councilView').scrollIntoView({behavior:'smooth'})};$('homeNotices').onclick=()=>{openTab('notices');$('noticesView').scrollIntoView({behavior:'smooth'})};
 const DEFAULT_SERVER_URL='https://glenn-basket-bush-acdbentity.trycloudflare.com';$('serverUrl').value=read(STORE.url)||DEFAULT_SERVER_URL;if(!read(STORE.url))write(STORE.url,DEFAULT_SERVER_URL);$('email').value=read(STORE.email);updatePushControls();
-(async()=>{if(!read(STORE.pin))write(STORE.pin,await hash('1987'));showLock('enter')})();
+(async()=>{if(!read(STORE.pin)){const legacyPin=read('pinHash');if(legacyPin)write(STORE.pin,legacyPin);else write(STORE.pin,await hash('1987'));}showLock('enter')})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&read(STORE.pin))showLock('enter')});
 </script></body></html>
