@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "573511846977",
+    "project_id": "kerekasztal",
+    "storage_bucket": "kerekasztal.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:573511846977:android:8c436392c252bc756dcac0",
+        "android_client_info": {
+          "package_name": "hu.kerekasztal.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjZw5fdpHV6OiJ9UmQ9tYRqLJI8VHc3ng"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
