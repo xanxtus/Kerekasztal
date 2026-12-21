@@ -97,9 +97,10 @@ button.ghost{background:#edf7ff;color:#17436d;border:1px solid #b8d8f1;box-shado
 <nav class="server-tabs"><button class="active" data-tab="daily">Napi elemzés</button><button data-tab="council">AI-vita</button><button data-tab="notices">Értesítések</button><button data-tab="settings">Beállítások</button></nav>
 <section id="dailyView" class="panel server-view active"><div class="bar"><h2>Napi összesítő</h2><span id="dailyStatus" class="note">Betöltés</span></div><div id="dailyContent" class="note">A napi elemzés lekérése…</div></section>
 <section id="councilView" class="panel server-view"><h2>AI Kerekasztal – kézi vita</h2><p class="note">A kérdésedet a szerver továbbítja mindhárom modellnek. A tanácskozás három fordulóban zajlik: önálló elemzés, kritika, végső álláspont.</p><label for="question">Kérdés vagy mérkőzés</label><textarea id="question" class="server-question" placeholder="Például: Elemezzétek a mai releváns mérkőzéseket, különös tekintettel a 2,5 gól feletti piacra."></textarea><button id="councilBtn" style="width:100%">Háromfordulós vita indítása</button><div id="councilResult"></div></section>
-<section id="noticesView" class="panel server-view"><h2>Értesítési központ</h2><p class="note">A szerveres értesítési felület. A valódi, alkalmazás bezárása mellett is érkező push értesítésekhez Firebase Cloud Messaging-regisztráció szükséges; ez még nincs bekötve.</p><div id="pushStatus" class="server-item">Firebase push kapcsolat még nincs aktiválva.</div></section>
+<section id="noticesView" class="panel server-view"><h2>Értesítési központ</h2><p class="note">Engedélyezd a telefonos értesítéseket. A készülék biztonságos Firebase-tokenjét a Kerekasztal szerveréhez kapcsoljuk.</p><div id="pushStatus" class="server-item">Push értesítések nincsenek aktiválva ezen a készüléken.</div><button id="enablePushBtn" style="width:100%">Push értesítések engedélyezése</button></section>
 <section id="settingsView" class="panel server-view"><h2>Beállítások</h2><p class="note">Az API-kulcsok, modellek, API-Football adatok, külső fogadóirodák oddsai és a napi elemzés időzítése a szerveren vannak kezelve.</p><div class="server-item"><b>Szerver címe</b><div id="settingsServer" class="note"></div></div><div class="server-item"><b>Felhasználó</b><div id="settingsUser" class="note"></div></div><div class="row"><button id="changePin" class="ghost">PIN módosítása</button><button id="logoutBtn" class="ghost">Kijelentkezés</button></div></section>
 </section></main>
+<script src="./push-bridge.bundle.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const STORE={url:'kerekasztal_server_url',token:'kerekasztal_access_token',email:'kerekasztal_email',pin:'kerekasztal_pin_hash'};
@@ -118,6 +119,42 @@ async function login(){const btn=$('loginBtn');btn.disabled=true;message('loginM
 async function openApp(){ $('lock').classList.add('hide');$('app').classList.remove('hide');$('loginPanel').classList.add('hide');$('appPanel').classList.remove('hide');$('userLabel').textContent=read(STORE.email)||'Bejelentkezve';$('settingsServer').textContent=read(STORE.url);$('settingsUser').textContent=read(STORE.email);await refreshDaily()}
 async function refreshDaily(){message('dailyStatus','Lekérés…');$('dailyContent').textContent='A napi elemzés lekérése…';try{const d=await api('/daily/latest',{method:'GET',auth:true});const r=d.result||d;message('dailyStatus',r.status||d.status||'Elérhető');$('dailyContent').innerHTML='';item($('dailyContent'),'Dátum',r.analysis_date||d.analysis_date||'Nincs adat');item($('dailyContent'),'Mérkőzések',r.football_data?.total_matches??r.football_data?.matches?.length??'Nincs adat');const rec=r.recommendations||{};item($('dailyContent'),'Ajánlások állapota',rec.status||'Nincs adat');if(Array.isArray(rec.slips)&&rec.slips.length)rec.slips.forEach((s,i)=>item($('dailyContent'),'Szelvény '+(i+1),s));else item($('dailyContent'),'Szelvények',rec.reason||'Nincs jóváhagyott kétmeccses szelvény.');if(r.council?.errors?.length)item($('dailyContent'),'AI-hibák',r.council.errors);if(r.structured_decisions?.errors?.length)item($('dailyContent'),'Döntési hibák',r.structured_decisions.errors);$('connectionLabel').textContent='Kapcsolódva a Kerekasztal szerverhez'}catch(e){message('dailyStatus','Kapcsolati hiba',true);$('dailyContent').textContent=e.message;$('connectionLabel').textContent='Szerverkapcsolat nem elérhető'}}
 async function runCouncil(){const q=$('question').value.trim();if(!q){$('councilResult').textContent='Írd be a kérdést.';return}const b=$('councilBtn');b.disabled=true;$('councilResult').textContent='A három AI-modell háromfordulós vitája folyamatban…';try{const d=await api('/ai/council',{method:'POST',auth:true,body:JSON.stringify({question:q})});$('councilResult').innerHTML='';item($('councilResult'),'A tanácskozás teljes eredménye',d)}catch(e){$('councilResult').textContent='Hiba: '+e.message}finally{b.disabled=false}}
+window.addEventListener('kerekasztal-push-token', async event => {
+  const token = event.detail && event.detail.value;
+  if (!token || !read(STORE.token)) return;
+  try {
+    await api('/push/register', {
+      method: 'POST',
+      auth: true,
+      body: JSON.stringify({ token, platform: 'android' })
+    });
+    write('kerekasztal_push_token', token);
+    $('pushStatus').textContent = 'Értesítések aktívak. Ez a telefon regisztrálva van.';
+  } catch (e) {
+    $('pushStatus').textContent = 'A telefon tokenje létrejött, de a szerveres regisztráció nem sikerült: ' + e.message;
+  }
+});
+window.addEventListener('kerekasztal-push-error', event => {
+  $('pushStatus').textContent = 'Push regisztrációs hiba: ' + (event.detail || 'Ismeretlen hiba');
+});
+$('enablePushBtn').onclick = async () => {
+  const button = $('enablePushBtn');
+  button.disabled = true;
+  $('pushStatus').textContent = 'Értesítési engedély ellenőrzése…';
+  try {
+    if (!window.KerekasztalPush) throw new Error('A push modul nem töltődött be. Telepítsd az új APK-t.');
+    const result = await window.KerekasztalPush.register();
+    if (result && result.granted === false) {
+      $('pushStatus').textContent = result.reason || 'Az értesítési engedély nincs megadva.';
+    } else {
+      $('pushStatus').textContent = 'Regisztráció folyamatban. A telefon tokenjét elküldjük a szervernek…';
+    }
+  } catch (e) {
+    $('pushStatus').textContent = 'Nem sikerült aktiválni: ' + e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
 $('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;$('councilBtn').onclick=runCouncil;$('logoutBtn').onclick=()=>{write(STORE.token,null);$('appPanel').classList.add('hide');$('loginPanel').classList.remove('hide')};$('changePin').onclick=()=>showLock('create');
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
 $('homeDaily').onclick=()=>{openTab('daily');$('dailyView').scrollIntoView({behavior:'smooth'})};$('homeCouncil').onclick=()=>{openTab('council');$('councilView').scrollIntoView({behavior:'smooth'})};$('homeNotices').onclick=()=>{openTab('notices');$('noticesView').scrollIntoView({behavior:'smooth'})};$('homeSettings').onclick=()=>{openTab('settings');$('settingsView').scrollIntoView({behavior:'smooth'})};
