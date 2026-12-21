@@ -2,7 +2,7 @@ name: Kerekasztal Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, server-integration]
   workflow_dispatch:
 
 jobs:
