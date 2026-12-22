@@ -1,29 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061735"/><stop offset=".55" stop-color="#08295A"/><stop offset="1" stop-color="#020D28"/></linearGradient>
- <linearGradient id="cyan" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#F2FFFF"/><stop offset=".36" stop-color="#9AF7FF"/><stop offset=".72" stop-color="#28D7FF"/><stop offset="1" stop-color="#0879E8"/></linearGradient>
- <radialGradient id="table" cx=".5" cy=".35" r=".7"><stop stop-color="#0758A5"/><stop offset=".7" stop-color="#031A40"/><stop offset="1" stop-color="#010D28"/></radialGradient>
- <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#164b83"/><stop offset=".55" stop-color="#1d6eae"/><stop offset="1" stop-color="#103a70"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f2ffff"/><stop offset=".45" stop-color="#a8f3ff"/><stop offset="1" stop-color="#19aee9"/></linearGradient>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<rect x="12" y="12" width="488" height="488" rx="100" fill="none" stroke="#1264B4" stroke-width="4" opacity=".75"/>
-<circle cx="256" cy="256" r="220" fill="none" stroke="#0B4E91" stroke-width="2" opacity=".25"/>
-<!-- three participants -->
-<g filter="url(#glow)" fill="url(#cyan)">
- <circle cx="256" cy="112" r="38"/>
- <path d="M190 224 Q190 158 256 158 Q322 158 322 224 Q322 238 307 238 H205 Q190 238 190 224Z"/>
- <circle cx="103" cy="242" r="33"/>
- <path d="M42 350 Q43 284 103 284 Q163 284 164 350 Q164 365 149 365 H57 Q42 365 42 350Z"/>
- <circle cx="409" cy="242" r="33"/>
- <path d="M348 350 Q349 284 409 284 Q469 284 470 350 Q470 365 455 365 H363 Q348 365 348 350Z"/>
+<rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#8feaff" stroke-opacity=".5" stroke-width="5"/>
+<g fill="none" stroke="#8feaff" stroke-width="22" stroke-linecap="round" filter="url(#glow)">
+ <path d="M105 235a151 151 0 0 1 302 0" stroke-dasharray="34 28"/>
+ <path d="M105 290a151 151 0 0 0 302 0" stroke-dasharray="34 28"/>
 </g>
-<!-- connecting arc -->
-<g fill="none" stroke="url(#cyan)" stroke-linecap="round" filter="url(#glow)">
- <path d="M139 191 Q256 45 373 191" stroke-width="17"/>
- <path d="M64 390 Q256 530 448 390" stroke-width="18"/>
+<g fill="url(#cyan)" filter="url(#glow)">
+ <circle cx="256" cy="111" r="43"/>
+ <path d="M188 229c0-54 30-83 68-83s68 29 68 83v14H188z"/>
+ <circle cx="103" cy="258" r="39"/>
+ <path d="M43 366c0-49 27-76 60-76s60 27 60 76v12H43z"/>
+ <circle cx="409" cy="258" r="39"/>
+ <path d="M349 366c0-49 27-76 60-76s60 27 60 76v12H349z"/>
 </g>
-<!-- round table -->
-<ellipse cx="256" cy="326" rx="137" ry="66" fill="url(#table)" stroke="#12BFFF" stroke-width="8" filter="url(#glow)"/>
-<ellipse cx="256" cy="326" rx="111" ry="45" fill="none" stroke="#A8F7FF" stroke-width="7"/>
-<ellipse cx="256" cy="326" rx="79" ry="28" fill="none" stroke="#16CFFF" stroke-width="4" opacity=".85"/>
+<path d="M168 412Q256 458 344 412" fill="none" stroke="#d7fbff" stroke-width="13" stroke-linecap="round" opacity=".9"/>
 </svg>
