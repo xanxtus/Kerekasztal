@@ -68,7 +68,7 @@ button.ghost{background:#edf7ff;color:#17436d;border:1px solid #b8d8f1;box-shado
 @media(min-width:620px){.home-menu{grid-template-columns:1fr 1fr}.home-hero{padding:30px 24px}.ai-orbit .bot{height:120px}.ai-orbit .bot:nth-child(2){height:145px}}
 
 
-.server-login{max-width:520px;margin:0 auto}.server-login input{margin-bottom:8px}.server-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.server-tabs button{padding:10px 5px;font-size:.88rem}.server-tabs button.active{background:#123f70}.server-view{display:none}.server-view.active{display:block}.server-item{background:#f7fbff;border:1px solid #c7e1f5;border-radius:14px;padding:12px;margin:9px 0;overflow-wrap:anywhere}.server-item pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 system-ui;margin:6px 0 0}.server-status{font-size:.82rem;color:#496987}.server-status.bad{color:#b83232}.server-hero-tag{font-size:.9rem}.server-question{min-height:120px}
+.server-login{max-width:520px;margin:0 auto}.server-login input{margin-bottom:8px}.server-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.server-tabs button{padding:10px 5px;font-size:.88rem}.server-tabs button.active{background:#123f70}.server-view{display:none}.server-view.active{display:block}.server-item{background:#f7fbff;border:1px solid #c7e1f5;border-radius:14px;padding:12px;margin:9px 0;overflow-wrap:anywhere}.server-item pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 system-ui;margin:6px 0 0}.server-status{font-size:.82rem;color:#496987}.server-status.bad{color:#b83232}.server-hero-tag{font-size:.9rem}.server-question{min-height:120px}
 </style></head><body>
 <main id="app">
 <section class="home-hero" aria-label="Kerekasztal főoldal">
@@ -80,12 +80,11 @@ button.ghost{background:#edf7ff;color:#17436d;border:1px solid #b8d8f1;box-shado
 </section>
 <nav class="home-menu" aria-label="Főmenü">
 <button class="home-link" id="homeDaily"><span class="ico">⚽</span><span class="copy"><strong>Napi elemzés</strong><small>Szerverről érkező mérkőzések és ajánlások</small></span><span class="arrow">›</span></button>
-<button class="home-link" id="homeCouncil"><span class="ico">♟</span><span class="copy"><strong>AI Kerekasztal</strong><small>Kézi kérdés és háromfordulós vita</small></span><span class="arrow">›</span></button>
 <button class="home-link" id="homeNotices"><span class="ico">♧</span><span class="copy"><strong>Értesítések</strong><small>Napi elemzés és rendszerüzenetek</small></span><span class="arrow">›</span></button>
 
 </nav>
 <section id="loginPanel" class="panel server-login">
-<h2>Belépés a Kerekasztalba</h2><p class="note">A három AI-modellt, mérkőzésadatokat és oddsokat a szerver kezeli. API-kulcsokat nem kell megadnod a telefonon.</p>
+<h2>Csatlakozás a Kerekasztal szerverhez</h2><p class="note">Jelentkezz be egyszer. A Kerekasztal ezután automatikusan kapcsolódik a szerverhez, és naponta 14:00-kor megkapod az elemzést.</p>
 <input id="serverUrl" type="hidden">
 <label for="email">E-mail cím</label><input id="email" type="email" autocomplete="username">
 <label for="password">Jelszó</label><input id="password" type="password" autocomplete="current-password">
@@ -93,10 +92,9 @@ button.ghost{background:#edf7ff;color:#17436d;border:1px solid #b8d8f1;box-shado
 </section>
 <section id="appPanel" class="hide">
 <div class="panel bar"><div><b id="userLabel">Bejelentkezve</b><div id="connectionLabel" class="note">Szerverkapcsolat ellenőrzése</div></div><button id="refreshBtn" class="ghost">Frissítés</button></div>
-<nav class="server-tabs"><button class="active" data-tab="daily">Napi elemzés</button><button data-tab="council">AI-vita</button><button data-tab="notices">Értesítések</button></nav>
+<nav class="server-tabs"><button class="active" data-tab="daily">Napi elemzés</button><button data-tab="notices">Értesítések</button></nav>
 <section id="dailyView" class="panel server-view active"><div class="bar"><h2>Napi összesítő</h2><span id="dailyStatus" class="note">Betöltés</span></div><div id="dailyContent" class="note">A napi elemzés lekérése…</div></section>
-<section id="councilView" class="panel server-view"><h2>AI Kerekasztal – kézi vita</h2><p class="note">A kérdésedet a szerver továbbítja mindhárom modellnek. A tanácskozás három fordulóban zajlik: önálló elemzés, kritika, végső álláspont.</p><label for="question">Kérdés vagy mérkőzés</label><textarea id="question" class="server-question" placeholder="Például: Elemezzétek a mai releváns mérkőzéseket, különös tekintettel a 2,5 gól feletti piacra."></textarea><button id="councilBtn" style="width:100%">Háromfordulós vita indítása</button><div id="councilResult"></div></section>
-<section id="noticesView" class="panel server-view"><h2>Értesítési központ</h2><p class="note">Engedélyezd a telefonos értesítéseket. A készülék biztonságos Firebase-tokenjét a Kerekasztal szerveréhez kapcsoljuk.</p><div id="pushStatus" class="server-item">Push értesítések nincsenek aktiválva ezen a készüléken.</div><button id="enablePushBtn" style="width:100%">Push értesítések bekapcsolása</button><button id="disablePushBtn" class="ghost" style="width:100%;margin-top:10px">Push értesítések kikapcsolása</button></section>
+<section id="noticesView" class="panel server-view"><h2>Értesítési központ</h2><p class="note">A Kerekasztal automatikusan regisztrálja ezt a telefont. Az alkalmazásban nincs kikapcsoló gomb; az Android rendszerbeállításai továbbra is érvényesek.</p><div id="pushStatus" class="server-item">Értesítési kapcsolat ellenőrzése…</div></section>
 
 </section></main>
 <script src="./push-bridge.bundle.js"></script>
@@ -111,9 +109,8 @@ function message(id,text,bad=false){$(id).textContent=text;$(id).style.color=bad
 function item(root,title,value){const el=document.createElement('div');el.className='server-item';const h=document.createElement('b');h.textContent=title;const pre=document.createElement('pre');pre.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);el.append(h,pre);root.append(el)}
 function openTab(name){document.querySelectorAll('.server-view').forEach(v=>v.classList.toggle('active',v.id===name+'View'));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
 async function login(){const btn=$('loginBtn');btn.disabled=true;message('loginMessage','Kapcsolódás…');try{const base=$('serverUrl').value.trim().replace(/\/+$/,'');if(!/^https:\/\//i.test(base))throw new Error('Érvényes nyilvános HTTPS-cím szükséges.');write(STORE.url,base);const d=await api('/auth/login',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});const token=d.access_token||d.token;if(!token)throw new Error('A szerver nem adott access_token értéket.');write(STORE.token,token);write(STORE.email,$('email').value.trim());await openApp()}catch(e){message('loginMessage','Belépési hiba: '+e.message,true)}finally{btn.disabled=false}}
-async function openApp(){ $('loginPanel').classList.add('hide');$('appPanel').classList.remove('hide');$('userLabel').textContent=read(STORE.email)||'Bejelentkezve';await refreshDaily()}
+async function openApp(){ $('loginPanel').classList.add('hide');$('appPanel').classList.remove('hide');$('userLabel').textContent=read(STORE.email)||'Bejelentkezve';await refreshDaily();await registerPushAutomatically();startConnectionMonitor()}
 async function refreshDaily(){message('dailyStatus','Lekérés…');$('dailyContent').textContent='A napi elemzés lekérése…';try{const d=await api('/daily/latest',{method:'GET',auth:true});const r=d.result||d;message('dailyStatus',r.status||d.status||'Elérhető');$('dailyContent').innerHTML='';item($('dailyContent'),'Dátum',r.analysis_date||d.analysis_date||'Nincs adat');item($('dailyContent'),'Mérkőzések',r.football_data?.total_matches??r.football_data?.matches?.length??'Nincs adat');const rec=r.recommendations||{};item($('dailyContent'),'Ajánlások állapota',rec.status||'Nincs adat');if(Array.isArray(rec.slips)&&rec.slips.length)rec.slips.forEach((s,i)=>item($('dailyContent'),'Szelvény '+(i+1),s));else item($('dailyContent'),'Szelvények',rec.reason||'Nincs jóváhagyott kétmeccses szelvény.');if(r.council?.errors?.length)item($('dailyContent'),'AI-hibák',r.council.errors);if(r.structured_decisions?.errors?.length)item($('dailyContent'),'Döntési hibák',r.structured_decisions.errors);$('connectionLabel').textContent='Kapcsolódva a Kerekasztal szerverhez'}catch(e){message('dailyStatus','Kapcsolati hiba',true);$('dailyContent').textContent=e.message;$('connectionLabel').textContent='Szerverkapcsolat nem elérhető'}}
-async function runCouncil(){const q=$('question').value.trim();if(!q){$('councilResult').textContent='Írd be a kérdést.';return}const b=$('councilBtn');b.disabled=true;$('councilResult').textContent='A három AI-modell háromfordulós vitája folyamatban…';try{const d=await api('/ai/council',{method:'POST',auth:true,body:JSON.stringify({question:q})});$('councilResult').innerHTML='';item($('councilResult'),'A tanácskozás teljes eredménye',d)}catch(e){$('councilResult').textContent='Hiba: '+e.message}finally{b.disabled=false}}
 window.addEventListener('kerekasztal-push-token', async event => {
   const token = event.detail && event.detail.value;
   if (!token || !read(STORE.token)) return;
@@ -133,8 +130,7 @@ window.addEventListener('kerekasztal-push-token', async event => {
 window.addEventListener('kerekasztal-push-error', event => {
   $('pushStatus').textContent = 'Push regisztrációs hiba: ' + (event.detail || 'Ismeretlen hiba');
 });
-async function updatePushControls(){const active=!!read('kerekasztal_push_token');$('enablePushBtn').disabled=active;$('disablePushBtn').disabled=!active;$('enablePushBtn').textContent=active?'Push értesítések bekapcsolva':'Push értesítések bekapcsolása';}
-$('disablePushBtn').onclick=async()=>{const token=read('kerekasztal_push_token');if(!token)return;const button=$('disablePushBtn');button.disabled=true;$('pushStatus').textContent='Értesítések kikapcsolása…';try{await api('/push/unregister',{method:'POST',auth:true,body:JSON.stringify({token,platform:'android'})});write('kerekasztal_push_token',null);$('pushStatus').textContent='A Kerekasztal értesítései kikapcsolva ezen a telefonon.';}catch(e){$('pushStatus').textContent='Nem sikerült kikapcsolni: '+e.message;}finally{await updatePushControls();}};
+function updatePushControls(){const active=!!read('kerekasztal_push_token');$('pushStatus').textContent=active?'Értesítések aktívak. A telefon regisztrálva van a szerveren.':'Automatikus értesítési regisztráció folyamatban…';}
 $('enablePushBtn').onclick = async () => {
   const button = $('enablePushBtn');
   button.disabled = true;
@@ -154,9 +150,14 @@ $('enablePushBtn').onclick = async () => {
     await updatePushControls();
   }
 };
-$('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;$('councilBtn').onclick=runCouncil;
+$('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
-$('homeDaily').onclick=()=>{openTab('daily');$('dailyView').scrollIntoView({behavior:'smooth'})};$('homeCouncil').onclick=()=>{openTab('council');$('councilView').scrollIntoView({behavior:'smooth'})};$('homeNotices').onclick=()=>{openTab('notices');$('noticesView').scrollIntoView({behavior:'smooth'})};
+$('homeDaily').onclick=()=>{openTab('daily');$('dailyView').scrollIntoView({behavior:'smooth'})};$('homeNotices').onclick=()=>{openTab('notices');$('noticesView').scrollIntoView({behavior:'smooth'})};
 const DEFAULT_SERVER_URL='https://glenn-basket-bush-acdbentity.trycloudflare.com';$('serverUrl').value=read(STORE.url)||DEFAULT_SERVER_URL;if(!read(STORE.url))write(STORE.url,DEFAULT_SERVER_URL);$('email').value=read(STORE.email);updatePushControls();
+let connectionMonitor=null;
+async function registerPushAutomatically(){try{if(!window.KerekasztalPush){$('pushStatus').textContent='A push modul nem található. Frissítsd az APK-t.';return;}const result=await window.KerekasztalPush.register();if(result&&result.granted===false){$('pushStatus').textContent=result.reason||'Az Android értesítési engedélye szükséges.';return;}$('pushStatus').textContent='Értesítési regisztráció folyamatban…';}catch(e){$('pushStatus').textContent='Értesítési hiba: '+e.message;}}
+function startConnectionMonitor(){if(connectionMonitor)return;connectionMonitor=setInterval(async()=>{try{await api('/health');$('connectionLabel').textContent='Szerverkapcsolat aktív';}catch(e){$('connectionLabel').textContent='Kapcsolat megszakadt – újracsatlakozás…';}},60000);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&read(STORE.token)){api('/health').then(()=>{$('connectionLabel').textContent='Szerverkapcsolat aktív';}).catch(()=>{$('connectionLabel').textContent='Újracsatlakozás…';});registerPushAutomatically();}});
+(async()=>{if(read(STORE.token)){try{await api('/auth/me',{method:'GET',auth:true});await openApp();}catch(e){write(STORE.token,null);}}})();
 
 </script></body></html>
