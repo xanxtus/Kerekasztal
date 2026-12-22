@@ -131,25 +131,6 @@ window.addEventListener('kerekasztal-push-error', event => {
   $('pushStatus').textContent = 'Push regisztrációs hiba: ' + (event.detail || 'Ismeretlen hiba');
 });
 function updatePushControls(){const active=!!read('kerekasztal_push_token');$('pushStatus').textContent=active?'Értesítések aktívak. A telefon regisztrálva van a szerveren.':'Automatikus értesítési regisztráció folyamatban…';}
-$('enablePushBtn').onclick = async () => {
-  const button = $('enablePushBtn');
-  button.disabled = true;
-  $('pushStatus').textContent = 'Értesítési engedély ellenőrzése…';
-  try {
-    if (!window.KerekasztalPush) throw new Error('A push modul nem töltődött be. Telepítsd az új APK-t.');
-    const result = await window.KerekasztalPush.register();
-    if (result && result.granted === false) {
-      $('pushStatus').textContent = result.reason || 'Az értesítési engedély nincs megadva.';
-    } else {
-      $('pushStatus').textContent = 'Regisztráció folyamatban. A telefon tokenjét elküldjük a szervernek…';
-    }
-  } catch (e) {
-    $('pushStatus').textContent = 'Nem sikerült aktiválni: ' + e.message;
-  } finally {
-    button.disabled = false;
-    await updatePushControls();
-  }
-};
 $('loginBtn').onclick=login;$('refreshBtn').onclick=refreshDaily;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
 $('homeDaily').onclick=()=>{openTab('daily');$('dailyView').scrollIntoView({behavior:'smooth'})};$('homeNotices').onclick=()=>{openTab('notices');$('noticesView').scrollIntoView({behavior:'smooth'})};
